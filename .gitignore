@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+*.python-version
+
+# dossiers
+donnees/
+.ipynb_checkpoints/
+
+# fichiers
+.env
+pyproject.toml
+uv.lock
