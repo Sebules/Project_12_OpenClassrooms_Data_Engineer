@@ -10,8 +10,11 @@ wheels/
 # dossiers
 donnees/
 .ipynb_checkpoints/
+venv_projet/
+postgres_data/
 
 # fichiers
 .env
 pyproject.toml
 uv.lock
+*.bkp
