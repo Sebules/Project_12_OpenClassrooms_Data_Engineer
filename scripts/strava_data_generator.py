@@ -152,7 +152,7 @@ if DEV == "TRUE":
             "Type de sport": sport,
             "Distance": distance,
             "Date de début": date_format,
-            "temps écoulé": round(temps_ecoule,2),
+            "Temps écoulé": round(temps_ecoule,2),
             "Date de fin": date_fin_format
         }
         print(data)

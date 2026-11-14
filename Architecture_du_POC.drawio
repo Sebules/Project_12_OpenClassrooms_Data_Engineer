@@ -5,7 +5,7 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="isZE3Q9koE9pLJKpusZ7-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=none;" value="" vertex="1">
-          <mxGeometry height="699" width="705" x="270" y="140" as="geometry" />
+          <mxGeometry height="699" width="705" x="274" y="140" as="geometry" />
         </mxCell>
         <mxCell id="isZE3Q9koE9pLJKpusZ7-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="" vertex="1">
           <mxGeometry height="205" width="347.5" x="612.5" y="540" as="geometry" />
@@ -60,11 +60,11 @@
         <mxCell id="KK05yfKUjkbIiqjglUoc-10" parent="1" style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/power_platform/PowerBI.svg;points=[[0.778,0,0],[0.5,1,0],[0.036,0.5,0],[1,0.5,0],[0.993,0.018,0],[0.99,0.985,0],[0.007,0.982,0]];labelPerimeter=1;" value="PowerBI" vertex="1">
           <mxGeometry height="68" width="51" x="1110" y="556" as="geometry" />
         </mxCell>
-        <mxCell id="isZE3Q9koE9pLJKpusZ7-3" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;fillColor=default;" value="Topic notifs slack" vertex="1">
+        <mxCell id="isZE3Q9koE9pLJKpusZ7-3" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;fillColor=default;" value="group notifs slack" vertex="1">
           <mxGeometry height="50" width="68" x="515" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="isZE3Q9koE9pLJKpusZ7-6" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;fillColor=#FFFFFF;fillStyle=solid;" value="Topic restitution PowerBI" vertex="1">
-          <mxGeometry height="30" width="100" x="557.5" y="402" as="geometry" />
+        <mxCell id="isZE3Q9koE9pLJKpusZ7-6" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;fillColor=#FFFFFF;fillStyle=solid;" value="group restitution database" vertex="1">
+          <mxGeometry height="30" width="100" x="570" y="402" as="geometry" />
         </mxCell>
         <mxCell id="isZE3Q9koE9pLJKpusZ7-10" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;fillColor=default;strokeColor=default;" value="Kestra" vertex="1">
           <mxGeometry height="30" width="100" x="460" y="809" as="geometry" />

@@ -1,7 +1,7 @@
 
 def formater_donnees(data: dict) -> dict:
     km = data["Distance"] / 1000
-    minutes_totales = round(data["temps écoulé"] / 60)
+    minutes_totales = round(data["Temps écoulé"] / 60)
     h, m = divmod(minutes_totales, 60)
     return {
         "sport": data["Type de sport"],
