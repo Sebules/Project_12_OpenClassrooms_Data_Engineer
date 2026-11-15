@@ -12,9 +12,11 @@ donnees/
 .ipynb_checkpoints/
 venv_projet/
 postgres_data/
+airbyte/
 
 # fichiers
 .env
 pyproject.toml
 uv.lock
 *.bkp
+*.zip

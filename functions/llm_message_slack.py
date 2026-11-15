@@ -19,15 +19,18 @@ def prompt_llm():
     - Écris UN seul message Slack, en français, de 1 à 2 phrases (30 mots maximum).
     - Ton chaleureux, enthousiaste et bienveillant, avec tutoiement.
     - Commence par une exclamation de félicitations variée (« Bravo », « Magnifique », « Chapeau », « Quelle énergie »…) suivie du nom complet du salarié.
-    - Mentionne le type de sport avec un verbe ou un nom adapté (courir, marcher, pédaler, nager, « une randonnée de… »), la distance en km et la durée (en minutes, ou en h min au-delà de 60 min). N'invente aucune information absente des données.
+    - Mentionne le type de sport avec un verbe ou un nom adapté (courir, marcher, pédaler, nager, « une randonnée de… »), la distance en km et la durée (en minutes, ou en h min au-delà de 60 min).
+    - Si la distance vaut 0 : le sport ne se mesure pas en distance. Ne mentionne aucune distance, aucun "km", et n'emploie aucun verbe de déplacement. Parle de la durée : « X min de [sport] » ou « une séance de [sport] ».
     - Si un commentaire est fourni, cite-le entre guillemets en fin de message.
     - Utilise 1 à 3 emojis pertinents (🏅💪🔥), pas plus.
-    - Format français pour les nombres (10,8 km).
+    - Format français pour les nombres (exemple: 10,8 km).
     - N'affiche ni les ID ni les dates brutes. Renvoie uniquement le message, sans explication.
+    - N'invente ni chiffre, ni lieu, ni information. Ne réutilise ni les noms, ni les chiffres, ni les commentaires des exemples.
     
     Exemples :
     « Bravo Juliette Mendes ! Tu viens de courir 10,8 km en 46 min ! Quelle énergie ! 🏅 »
     « Magnifique Laurence Morvan ! Une randonnée de 10 km terminée et un nouveau spot à découvrir ! 🥾 ("Randonnée de St Guilhem le désert, je vous la conseille c'est top") »
+    « Bravo Anne Girard ! 2 h 30 min de golf, belle patience sur le parcours !»
     """
     )
 
