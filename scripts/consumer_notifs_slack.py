@@ -1,6 +1,7 @@
 import pandas as pd
 import os
 import json
+import time
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from confluent_kafka import Consumer
@@ -8,7 +9,9 @@ from dotenv import load_dotenv
 from langchain_core.output_parsers import StrOutputParser
 from functions.llm_message_slack import prompt_llm, llm_ollama_model
 from functions.formatage_texte import formater_donnees
+from functions.message_slack import send_message_slack
 from sqlalchemy import create_engine, text
+from functions.load_data_postgres import load_data_psql
 
 # Chargement des variables environnement
 load_dotenv()
@@ -24,33 +27,48 @@ PGPORT = os.getenv("POSTGRES_PORT")
 url_postgres = f"postgresql://{PGUSER}:{PGPASSWORD}@{PGHOST}:{PGPORT}/{PGDATABASE}"
 
 # Connexion à PostgreSQL
-engine = create_engine(url_postgres)
-if engine:
+try:
+    engine = create_engine(url_postgres)
     print("Connexion PostgreSQL réussie!")
-else:
+except Exception as e:
     print("Pas de connexion PostgreSQL, vérifier les éléments de configuration")
-    
+    print("Erreur:", e)
+
+# sert à déclencher des envois de notifications individuelles sur l'identifiant Slack des salariés complétés.
+ID_SLACK_STATUS = os.getenv("ID_SLACK_STATUS", "FALSE")
+
 # Lecture de la base de données pour récupérer les données RH et sportives nécessaires
-with engine.connect() as conn:
-    df_hr = pd.read_sql(text("""
-    SELECT 
-    "ID salarié" AS id_salarie,
-    "Nom" AS nom,
-    "Prénom" AS prenom
-    FROM raw.hr_data"""), conn)
+def charger_donnees_references():    
+    with engine.connect() as conn:
+        df_hr = pd.read_sql(text("""
+        SELECT 
+        "ID salarié" AS id_salarie,
+        "Nom" AS nom,
+        "Prénom" AS prenom
+        FROM raw.hr_data"""), conn)
+    
+        if ID_SLACK_STATUS == "TRUE":
+            df_sport = pd.read_sql(text("""
+        SELECT 
+        "ID salarié" AS id_salarie,
+        "Pratique d'un sport" AS sport_declare,
+        "ID Slack" AS id_slack
+        FROM raw.sportive_data"""), conn)
+        else: 
+            df_sport = pd.read_sql(text("""
+            SELECT 
+            "ID salarié" AS id_salarie,
+            "Pratique d'un sport" AS sport_declare
+            FROM raw.sportive_data"""), conn)
+    
+    df_hr.info()
+    print(df_hr.head())
+    df_sport.info()
+    print(df_sport.head())
+    df_sport['id_salarie'] = df_sport['id_salarie'].apply(lambda x: str(x).strip())
+    df_hr['id_salarie'] = df_hr['id_salarie'].apply(lambda x: str(x).strip())
+    return df_hr, df_sport
 
-    df_sport = pd.read_sql(text("""
-    SELECT 
-    "ID salarié" AS id_salarie,
-    "Pratique d'un sport" AS sport_declare
-    FROM raw.sportive_data"""), conn)
-
-df_hr.info()
-print(df_hr.head())
-df_sport.info()
-print(df_sport.head())
-df_sport['id_salarie'] = df_sport['id_salarie'].apply(lambda x: str(x).strip())
-df_hr['id_salarie'] = df_hr['id_salarie'].apply(lambda x: str(x).strip())
 
 # Création du consumer
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#pyclient-error-consumer
@@ -68,15 +86,24 @@ consumer = Consumer({
 
 topic = "import_donnees_strava"
 consumer.subscribe([topic])
-lignes = []
 
 # LLM pour la génération des messages Slack
 llm = llm_ollama_model("qwen2.5:3b")
 chaine = prompt_llm() | llm | StrOutputParser()
 
+# Pour le rafraîchissement des données RH et sportives pendant que le consumer tourne
+REFRESH_INTERVAL = 3600  # secondes
+derniere_maj = 0
+
 try:
     print(f"En attente de messages sur le topic {topic}...")
     while True:   # le service tourne en continu
+        if time.time() - derniere_maj > REFRESH_INTERVAL:
+            try:
+                df_hr, df_sport = charger_donnees_references()
+                derniere_maj = time.time()
+            except Exception as e:
+                print(e)
         message = consumer.poll(1.0) # on attend 1 seconde max
         
         if message is None:          # rien reçu pendant 1 seconde, on réessaie
@@ -85,7 +112,7 @@ try:
             print(f"Erreur : {message.error()}")
             continue
         topic_info = f"topic: {message.partition()}|{message.offset()})"
-        message_info = f"key: {message.key()}, {message.value()}"
+        message_info = f"key: {message.key()}, {message.value().decode('utf-8')}"
         print(f"{topic_info}, {message_info}")
     
         donnee = json.loads(message.value().decode('utf-8'))
@@ -112,20 +139,31 @@ try:
                     nom_complet = f"{prenom} {nom}"  
                     rep = chaine.invoke({"data": donnee_formatee , "nom_complet": nom_complet,"commentaire": "optionnel"}) # La réponse est générée uniquement si le salarié a déclaré au RH le sport.
                     print(rep)
-                    lignes.append([id_salarie,sport,rep]) # Il s'agit de récupérer les informations qui seront utiles pour le message Slack.
+
+                    # Envoie des notifications Slack.
+                    # À noter qu'il faudrait remplacer le paramètre "slack_channel" de la fonction send_message_slack par l'identifiant utilisateur Slack du salarié afin que la notification lui soit uniquement envoyée.
+                    if ID_SLACK_STATUS == "TRUE":
+                        id_slack_salarie = df_sport.loc[df_sport['id_salarie'] == id_salarie,'id_slack'].iloc[0]
+                        send_message_slack(text_to_send=rep,slack_channel=id_slack_salarie)
+                    else:
+                        send_message_slack(text_to_send=rep)
+                    
+                    # Il s'agit de récupérer les informations pour la sauvegarde dans la base de données.
+                    row = [id_salarie,sport,topic_info,message_info,json.dumps(donnee_formatee,ensure_ascii=False),rep]
+                    # json.dumps() pour convertir le dictionnaire donnee_formatee en JSON avant envoi dans SQL
+                    df = pd.DataFrame([row],columns=["id_salarie","sport","topic_info","message_info","donnee formatee","reponse_llm"])
+                    # Chargement des données dans PostgreSQL
+                    load_data_psql(df,url_postgres=url_postgres,schema="raw",name_table="messages_slack",if_exists="append")
+
             else:
                 print("Le salarié n'a pas déclaré ce sport.")
         else:
             print("Salarié inconnu")
                 
-        print(lignes)  
-
-    consumer.commit()
-        
+     
 except Exception as e:
     print(f"Error occurred while consuming messages: {e}")
 except KeyboardInterrupt:
-    print(lignes)
     print("Arrêt du consumer")
 finally:
     consumer.close()
