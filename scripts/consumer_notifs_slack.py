@@ -17,11 +17,11 @@ from functions.load_data_postgres import load_data_psql
 load_dotenv()
 
 # Configuration de la connexion à PostgreSQL
-PGDATABASE = os.getenv("POSTGRES_DB")
-PGUSER = os.getenv("POSTGRES_USER")
-PGPASSWORD = os.getenv("POSTGRES_PASSWORD")
-PGHOST = os.getenv("POSTGRES_HOST")
-PGPORT = os.getenv("POSTGRES_PORT")
+PGDATABASE = os.environ["POSTGRES_DB"]
+PGUSER = os.environ["POSTGRES_USER"]
+PGPASSWORD = os.environ["POSTGRES_PASSWORD"]
+PGHOST = os.environ["POSTGRES_HOST"]
+PGPORT = os.environ["POSTGRES_PORT"]
 
 # Format: postgresql+driver://username:password@host:port/database_name
 url_postgres = f"postgresql://{PGUSER}:{PGPASSWORD}@{PGHOST}:{PGPORT}/{PGDATABASE}"
@@ -74,11 +74,11 @@ def charger_donnees_references():
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#pyclient-error-consumer
 # https://www.redpanda.com/blog/python-redpanda-kafka-api-tutorial
 consumer = Consumer({
-    "bootstrap.servers": "localhost:19092,localhost:29092,localhost:39092",
+    "bootstrap.servers": os.getenv("KAFTKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
     "security.protocol": "SASL_PLAINTEXT",
     "sasl.mechanism": "SCRAM-SHA-256",
-    "sasl.username": os.getenv("REDPANDA_USER", "superuser"),
-    "sasl.password": os.getenv("REDPANDA_PASSWORD", "secretpassword"),
+    "sasl.username": os.environ["REDPANDA_USER"],
+    "sasl.password": os.environ["REDPANDA_PASSWORD"],
     "group.id": "groupe_slack",
     "auto.offset.reset":"earliest",
     "error_cb": lambda err: print(f"Erreur Kafka : {err}"),
@@ -88,7 +88,7 @@ topic = "import_donnees_strava"
 consumer.subscribe([topic])
 
 # LLM pour la génération des messages Slack
-llm = llm_ollama_model("qwen2.5:3b")
+llm = llm_ollama_model(base_url=os.getenv("OLLAMA_HOST",None),modele="qwen2.5:3b")
 chaine = prompt_llm() | llm | StrOutputParser()
 
 # Pour le rafraîchissement des données RH et sportives pendant que le consumer tourne

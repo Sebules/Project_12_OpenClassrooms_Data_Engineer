@@ -1,3 +1,4 @@
+import os
 from langchain_core.prompts import ChatPromptTemplate 
 from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
@@ -35,10 +36,10 @@ def prompt_llm():
     )
 
 
-def llm_ollama_model(modele:str):
-    return ChatOllama(model=modele, temperature=0.1,num_ctx=4096, num_predict=2000,seed=42)
+def llm_ollama_model(base_url:str|None, modele:str):
+    return ChatOllama(base_url=base_url, model=modele, temperature=0.1,num_ctx=4096, num_predict=150,seed=42)
     # note : num_ctx=4096 est la taille du contexte en tokens, seed=42 pour la reproductibilité des résultats
-    # num_predict = 2000 est le nombre maximun de tokens générés par la réponse du modèle. Il est possible de l'augmenter mais il ne faut pas dépasser le nombre de tokens du contexte (num_ctx).
+    # num_predict = 150 est le nombre maximun de tokens générés par la réponse du modèle. Il est possible de l'augmenter mais il ne faut pas dépasser le nombre de tokens du contexte (num_ctx).
     # température=0 pour des réponses déterministes, sans variation aléatoire.
     # le modèle par exemple mistral est chargé avec la commande ollama pull mistral
     # https://reference.langchain.com/python/langchain-ollama/llms/OllamaLLM
@@ -47,7 +48,7 @@ def llm_ollama_model(modele:str):
 def llm_mammouth_api(modele:str):
     return ChatOpenAI(
     base_url="https://api.mammouth.ai/v1",
-    api_key=st.secrets["MAMMOUTH_API_KEY"],
+    api_key=os.environ["MAMMOUTH_API_KEY"],
     model=modele, # Utiliser "mistral" ou "mistral-large-4"
     temperature=0.1
 )
