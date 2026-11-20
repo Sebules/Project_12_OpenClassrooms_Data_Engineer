@@ -1,0 +1,41 @@
+ 
+ volumes:
+  ollama_projet_12: null
+
+ networks:
+  redpanda-network:
+    external: true
+    name: redpanda-quickstart-multi-broker_redpanda_network 
+    # correspond au réseau du conteneur redpanda. Ce réseau doit être le même que celui indiqué dans le flow Kestra. 
+    # Le flow Kestra doit être configuré pour se connecter à ce réseau afin de communiquer avec le conteneur Ollama.
+
+ services:
+
+  ollama_projet_12:
+    image: ollama/ollama:latest
+    container_name: ollama_projet_12
+    restart: unless-stopped # redémarre le conteneur s'il est arrêté.
+    networks:
+      -  redpanda-network
+    volumes:
+      - ollama_projet_12:/root/.ollama      # conserve les modèles entre redémarrages    
+    ports:
+      - "11434:11434"  # expose le port 11434 pour accéder à l'API Ollama depuis l'extérieur du conteneur
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # Télécharge le modèle une fois, puis s'arrête
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: ollama_pull_qwen2_5_3b
+    networks:
+      - redpanda-network 
+    environment:
+      OLLAMA_HOST: http://ollama_projet_12:11434        # correspond à l'adresse du conteneur ollama. Le port 11434 est celui par défaut pour le serveur Ollama.
+    entrypoint: ["ollama", "pull", "qwen2.5:3b"]
+    depends_on:
+      ollama_projet_12:
+        condition: service_healthy
