@@ -1,0 +1,12 @@
+sportdatasolution_dbt_projet:
+  outputs:
+    dev:
+      dbname: database_dss
+      host: host.docker.internal
+      pass: Seb+postgresql1
+      port: 5435
+      schema: analytics
+      threads: 4
+      type: postgres
+      user: postgres
+  target: dev

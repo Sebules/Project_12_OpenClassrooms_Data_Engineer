@@ -1,0 +1,19 @@
+# https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview?version=1
+
+version: 2
+
+sources:
+  - name: database_dss
+    description: database for sport data solution
+    schema: raw
+    tables:
+      - name: donnees_strava_raw
+        description: raw data from Strava (artificial generation).
+      - name: hr_data
+        description: Data from HR.
+      - name: sportive_data
+        description: Sportive data of the employees.
+      - name: messages_slack
+        description: Messages sent in Slack.
+
+    

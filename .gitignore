@@ -13,6 +13,7 @@ donnees/
 venv_projet/
 postgres_data/
 airbyte/
+logs/
 
 # fichiers
 .env
@@ -21,3 +22,4 @@ uv.lock
 *.bkp
 *.zip
 *.exe
+requirements_2.txt
