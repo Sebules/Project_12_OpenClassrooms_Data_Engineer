@@ -23,11 +23,13 @@ PGPORT = os.getenv("POSTGRES_PORT")
 url_postgres = f"postgresql://{PGUSER}:{PGPASSWORD}@{PGHOST}:{PGPORT}/{PGDATABASE}"
 
 # Connexion à PostgreSQL
-engine = create_engine(url_postgres)
-if engine:
+try:
+    engine = create_engine(url_postgres)
     print("Connexion PostgreSQL réussie!")
-else:
+except Exception as e:
     print("Pas de connexion PostgreSQL, vérifier les éléments de configuration")
+    print("Erreur:", e)
+
 
 # Création du consumer
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#pyclient-error-consumer
