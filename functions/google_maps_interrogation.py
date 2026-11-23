@@ -31,8 +31,8 @@ def interrogation_api_routes(origin:str,destination:str):
     response.raise_for_status()  # lève une exception si le statut HTTP est une erreur
     
     data = response.json()
-    routes = data["routes"][0]
-    return routes['distanceMeters'], routes['duration']
+    results = json.dumps(data, ensure_ascii=False)
+    return results
 
 
 # Adaptation python du code curl: curl -H "X-Goog-Api-Key: API_KEY" \

@@ -44,8 +44,7 @@ ADRESSE_TRAVAIL = os.environ["ADRESSE_TRAVAIL"]
 
 df_adresse = charger_donnees_references()
 
-df_adresse["distance_meters_dt"]= df_adresse["adresse"].apply(lambda x: interrogation_api_routes(x,ADRESSE_TRAVAIL)[0])
-df_adresse["duration_seconds_dt"]= df_adresse["adresse"].apply(lambda x: interrogation_api_routes(x,ADRESSE_TRAVAIL)[1])
+df_adresse["distance_meters_duration_seconds_dt"]= df_adresse["adresse"].apply(lambda x: interrogation_api_routes(x,ADRESSE_TRAVAIL))
 
 df_adresse["coordonnees_gps"]= df_adresse["adresse"].apply(lambda x:interrogation_api_geocoding(x))
 df_adresse["coordonnees_gps_travail"]= interrogation_api_geocoding(ADRESSE_TRAVAIL)

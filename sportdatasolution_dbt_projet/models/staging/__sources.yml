@@ -15,5 +15,8 @@ sources:
         description: Sportive data of the employees.
       - name: messages_slack
         description: Messages sent in Slack.
+      - name: hr_data_adresses
+        description: Employees address GPS coordinates and distance in meters and duration in seconds between home and job.
+        
 
     
