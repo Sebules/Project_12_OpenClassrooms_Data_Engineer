@@ -147,13 +147,12 @@ if DEV == "TRUE":
         
         # Création du message        
         data = {
-            "ID":id_activite,
-            "ID Salarié": id_salarie,
-            "Type de sport": sport,
-            "Distance": distance,
-            "Date de début": date_format,
-            "Temps écoulé": round(temps_ecoule,2),
-            "Date de fin": date_fin_format
+            "id":id_activite,
+            "external_id": id_salarie,
+            "sport_type": sport,
+            "distance": distance,
+            "start_date": date_format,
+            "start_date": round(temps_ecoule,2)            
         }
         print(data)
         producer.produce(
