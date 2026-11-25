@@ -92,8 +92,32 @@ if DEV == "TRUE":
         "Voile": 2.5,
         "Triathlon": 4.8,
     }
-    # ce champ est complété par le salarié dans Strava et correspond à l'ID salarié
-    EXTERNAL_ID = [
+
+    # https://developers.strava.com/docs/reference/#api-models-SportType
+    # Valeurs possibles pour le champ sport_type
+    # AlpineSki, BackcountrySki, Badminton, Basketball, Canoeing, Cricket, Crossfit, Dance, EBikeRide, Elliptical, EMountainBikeRide, Golf, GravelRide, Handcycle, HighIntensityIntervalTraining, Hike, IceSkate, InlineSkate, Kayaking, Kitesurf, MountainBikeRide, NordicSki, Padel, PhysicalTherapy, Pickleball, Pilates, Racquetball, Ride, RockClimbing, RollerSki, Rowing, Run, Sail, Skateboard, Snowboard, Snowshoe, Soccer, Squash, StairStepper, StandUpPaddling, Surfing, Swim, TableTennis, Tennis, TrailRun, Velomobile, VirtualRide, VirtualRow, VirtualRun, Volleyball, Walk, WeightTraining, Wheelchair, Windsurf, Workout, Yoga
+    # Tous les sports qui n'ont pas d'équivalent arrivent en Workout
+    STRAVA_SPORT_TYPE = {
+        "Tennis":"Tennis",
+        "Badminton":"Badminton",
+        "Escalade":"RockClimbing",
+        "Randonnee":"Hike",
+        "Triathlon":"Workout",
+        "Running":"Run",
+        "Équitation":"Workout",
+        "Voile": "Sail",
+        "Tennis de table":"TableTennis",
+        "Football":"Soccer",
+        "Natation":"Swim",
+        "Judo":"Workout",
+        "Basketball":"Basketball",
+        "Rugby":"Workout",
+        "Boxe":"Workout",    
+    }
+    
+    # le champ name est complété par le salarié dans Strava et correspond à l'ID salarié
+    
+    SALARIE_ID = [
         59019, 19841, 56482, 21886, 81001, 17757, 17036, 36913, 79006, 62296,
         90284, 83440, 18246, 33386, 19773, 70643, 25701, 99514, 43124, 56632,
         28160, 15493, 84233, 17997, 48589, 76341, 89943, 46253, 17376, 22426,
@@ -112,26 +136,29 @@ if DEV == "TRUE":
         19260, 82858, 50955, 43965, 42960, 13780, 18941, 81676, 27069, 30256,
         94680,
     ]
+
+    
     
     # Pour figer les données aléatoires
     #random.seed(42)
     
     # Liste des sports tirée du dictionnaire
     sports = list(SPORT_TYPE_DIST_M.keys())
-    
+
+        
     # Période temporelle de génération des données
-    debut = datetime(2026, 11, 1)
+    debut = datetime(2025, 11, 1)
     fin = datetime(2026, 11, 11)
     
     for id_activite in range(1,101):
-        id_salarie = random.choice(EXTERNAL_ID)
+        id_salarie = random.choice(SALARIE_ID)
         sport = random.choice(sports)
         distance = random.randint(*SPORT_TYPE_DIST_M[sport])
         
         if sport in DUREE_MOYENNE_S:
-            temps_ecoule = DUREE_MOYENNE_S[sport]
+            temps_ecoule = int(DUREE_MOYENNE_S[sport])
         else:
-            temps_ecoule = distance/VITESSE_MOYENNE_MS[sport]
+            temps_ecoule = int(distance/VITESSE_MOYENNE_MS[sport])
             
         # Génération de la date de début
         jour = debut + timedelta(days=random.randint(0, (fin - debut).days - 1))
@@ -139,20 +166,21 @@ if DEV == "TRUE":
         minute = random.randint(0,59)
         seconde = random.randint(0,59)
         date = jour.replace(hour=heure, minute=minute, second=seconde)
-        date_format = date.strftime("%d-%m-%Y %H:%M:%S")
+        date_format = date.strftime("%Y-%m-%dT%H:%M:%SZ") # Strava met aussi un Z ici
     
         # Génération de la date de fin
-        date_fin = date + timedelta(seconds=temps_ecoule)
-        date_fin_format = date_fin.strftime("%d-%m-%Y %H:%M:%S")
+        #date_fin = date + timedelta(seconds=temps_ecoule)
+        #date_fin_format = date_fin.strftime("%d-%m-%Y %H:%M:%S")
         
-        # Création du message        
+        # Création du message
+        
         data = {
             "id":id_activite,
-            "external_id": id_salarie,
-            "sport_type": sport,
+            "name": id_salarie, #name est un champ libre dans Strava, il peut être ututilisé pour intégrer l'identifiant du salarié.
+            "sport_type": STRAVA_SPORT_TYPE[sport],
             "distance": distance,
             "start_date": date_format,
-            "start_date": round(temps_ecoule,2)            
+            "elapsed_time": temps_ecoule,            
         }
         print(data)
         producer.produce(

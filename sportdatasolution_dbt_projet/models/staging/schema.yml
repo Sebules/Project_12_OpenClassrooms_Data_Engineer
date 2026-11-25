@@ -1,4 +1,24 @@
 
 version: 2
 
-
+models:
+ - name: dim_sports
+   description: table that contains declared sports versus sport types in Strava
+   config:
+    contract:
+      enforced: true
+   columns:
+    - name: sport_declare
+      description: Recognised declared sports
+      data_type: text
+      constraints:
+        - type: not_null
+        - type: primary_key
+      data_tests:
+        - unique
+        - not_null
+    - name: sport_type_strava
+      description: "Strava-known sport type as defined here: https://developers.strava.com/docs/reference/#api-models-SportType"
+      data_type: text
+      data_tests:
+        - not_null
