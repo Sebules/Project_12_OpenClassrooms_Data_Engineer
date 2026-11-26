@@ -22,3 +22,168 @@ models:
       data_type: text
       data_tests:
         - not_null
+ - name: dim_business_units
+   description: table that contains the business units of the company
+   config:
+    contract:
+      enforced: true
+   columns:
+     - name: business_unit
+       description: business units
+       data_type: text
+       constraints:
+         - type: not_null
+         - type: primary_key
+       data_tests:
+         - unique
+         - not_null
+     - name: signification
+       description: acronyme signification
+       data_type: text
+       data_tests:
+         - not_null
+ - name: dim_contracts
+   description: table that contains the possible types of contracts in the company
+   config:
+    contract:
+      enforced: true
+   columns:
+     - name: contract_type
+       description: Possible types of contracts in the company
+       data_type: text
+       constraints:
+         - type: not_null
+         - type: primary_key
+       data_tests:
+         - unique
+         - not_null
+     - name: signification
+       description: acronyme signification
+       data_type: text
+       data_tests:
+         - not_null
+ - name: dim_salaries_data_confidentiel
+   description: table that contains confidential data on the employees
+   config:
+    contract:
+      enforced: true
+   columns:
+     - name: id_salarie
+       description: Identification number of the employee
+       data_type: text
+       constraints:
+         - type: not_null
+         - type: primary_key
+       data_tests:
+         - unique
+         - not_null
+     - name: date_naissance
+       description: date of birth of the employee
+       data_type: date
+       data_tests:
+         - not_null
+     - name: salaire_brut
+       description: wage of the employee
+       data_type: decimal
+       data_tests:
+         - not_null
+     - name: adresse_domicile
+       description: Employee address
+       data_type: text
+       data_tests:
+         - not_null
+     - name: latitude
+       description: latitude of the employee address
+       data_type: decimal
+       data_tests:
+         - not_null
+     - name: longitude
+       description: longitude of the employee address
+       data_type: decimal
+       data_tests:
+         - not_null
+     - name: latitude_travail
+       description: latitude of the job address
+       data_type: decimal
+       data_tests:
+         - not_null
+     - name: longitude_travail
+       description: longitude of the job address
+       data_type: decimal
+       data_tests:
+         - not_null
+ - name: fact_salaries_sportdatasolution
+   description: "table that contains employees' non-confidential data "
+   config:
+    contract:
+      enforced: true
+   constraints:
+   - type: primary_key
+     columns: [id_salarie]
+   - type: foreign_key
+     columns: [id_salarie]
+     to: ref('dim_salaries_data_confidentiel')
+     to_columns: [id_salarie]
+   columns:
+     - name: id_salarie
+       description: Identification number of the employee
+       data_type: text
+       data_tests:
+         - not_null
+         - relationships:
+             arguments:
+               to: ref('dim_salaries_data_confidentiel')
+               field: id_salarie
+     - name: nom
+       description: employee name
+       data_type: text
+       data_tests:
+         - not_null
+     - name: prenom
+       description: employee first name
+       data_type: text
+       data_tests:
+         - not_null
+     - name: business_unit
+       description: business unit of the employee
+       data_type: text
+       data_tests:
+         - not_null
+         - relationships:
+             arguments:
+               to: ref('dim_business_units')
+               field: business_unit
+     - name: date_embauche
+       description: employee start date
+       data_type: date
+       data_tests:
+         - not_null
+     - name: contrat
+       description: employee contract type
+       data_type: text
+       data_tests:
+         - not_null
+         - relationships:
+             arguments:
+               to: ref('dim_contracts')
+               field: contract_type         
+     - name: nb_conges_payes
+       description: employee work break days
+       data_type: integer
+     - name: moyen_deplacement
+       description: employee way to come to work
+       data_type: text
+     - name: distance_meters
+       description: distance in meters between employee house and workplace
+       data_type: decimal
+     - name: duration_seconds
+       description: duration in seconds between employee house and workplace
+       data_type: integer
+     - name: sport_declare
+       description: employee declared sport
+       data_type: text
+       data_tests:
+         - relationships:
+            arguments:
+                to: ref('dim_sports')
+                field: sport_declare

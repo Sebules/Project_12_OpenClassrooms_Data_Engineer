@@ -14,14 +14,12 @@ WITH hr_data_confidentiel AS (
 
 hr_data_gps_coordinate AS(
     SELECT
-    a.id_salarie::VARCHAR AS id_salarie,
-    (gps_data.value ->'location' ->> 'latitude')::NUMERIC AS latitude, -- -> location est une clé du dictionnaire JSON qui contient un autre dictionnaire avec les clés 'latitude' et 'longitude'. On utilise ->> pour récupérer la valeur de la clé 'latitude' sous forme de texte, puis on la convertit en NUMERIC.
-    (gps_data.value ->'location' ->> 'longitude')::NUMERIC AS longitude,
-    (gps_data_travail.value ->'location' ->> 'latitude')::NUMERIC AS latitude_travail,
-    (gps_data_travail.value ->'location' ->> 'longitude')::NUMERIC AS longitude_travail
-    FROM {{source('database_dss','hr_data_adresses')}} a    
-    CROSS JOIN LATERAL jsonb_array_elements(a."coordonnees_gps"::jsonb ->'results') AS gps_data(value) -- -> 'routes' permet d'accéder à la clé 'results' du JSON, qui contient un tableau. jsonb_array_elements permet de récupérer chaque élément du tableau results.
-    CROSS JOIN LATERAL jsonb_array_elements(a."coordonnees_gps_travail"::jsonb ->'results') AS gps_data_travail(value)
+    id_salarie::VARCHAR AS id_salarie,
+    (coordonnees_gps::jsonb -> 'results' -> 0 -> 'location' ->> 'latitude')::NUMERIC AS latitude,
+    (coordonnees_gps::jsonb -> 'results' -> 0 -> 'location' ->> 'longitude')::NUMERIC AS longitude,
+    (coordonnees_gps_travail::jsonb -> 'results' -> 0 -> 'location' ->> 'latitude')::NUMERIC AS latitude_travail,
+    (coordonnees_gps_travail::jsonb -> 'results' -> 0 -> 'location' ->> 'longitude')::NUMERIC AS longitude_travail
+    FROM {{ source('database_dss', 'hr_data_adresses') }}
 )
 
 SELECT
