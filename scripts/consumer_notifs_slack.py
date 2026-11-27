@@ -42,31 +42,39 @@ def charger_donnees_references():
     with engine.connect() as conn:
         df_hr = pd.read_sql(text("""
         SELECT 
-        "ID salarié" AS id_salarie,
-        "Nom" AS nom,
-        "Prénom" AS prenom
-        FROM raw.hr_data"""), conn)
+        a."ID salarié"::VARCHAR AS id_salarie,
+        b."ID strava"::VARCHAR AS id_strava,
+        a."Nom" AS nom,
+        a."Prénom" AS prenom
+        FROM raw.hr_data a
+        JOIN analytics.id_salarie_id_strava b ON a."ID salarié"::VARCHAR = b."ID salarié"::VARCHAR """), conn)
     
         if ID_SLACK_STATUS == "TRUE":
             df_sport = pd.read_sql(text("""
         SELECT 
-        "ID salarié" AS id_salarie,
-        "Pratique d'un sport" AS sport_declare,
-        "ID Slack" AS id_slack
-        FROM raw.sportive_data"""), conn)
+        a."ID salarié"::VARCHAR AS id_salarie,
+        LOWER(unaccent(a."Pratique d'un sport"::VARCHAR)) AS sport_declare,
+        b.sport_type_strava,
+        a."ID Slack" AS id_slack
+        FROM raw.sportive_data a
+        JOIN analytics.sport_types_strava b ON LOWER(unaccent(b."libelle_francais"::VARCHAR)) = LOWER(unaccent(a."Pratique d'un sport"::VARCHAR))"""), conn)
         else: 
             df_sport = pd.read_sql(text("""
             SELECT 
-            "ID salarié" AS id_salarie,
-            "Pratique d'un sport" AS sport_declare
-            FROM raw.sportive_data"""), conn)
+            a."ID salarié"::VARCHAR AS id_salarie,
+            LOWER(unaccent(a."Pratique d'un sport"::VARCHAR)) AS sport_declare,
+            b.sport_type_strava
+            FROM raw.sportive_data a
+            JOIN analytics.sport_types_strava b ON LOWER(unaccent(b."libelle_francais"::VARCHAR)) = LOWER(unaccent(a."Pratique d'un sport"::VARCHAR))
+            """), conn)
+
+        
     
     df_hr.info()
     print(df_hr.head())
     df_sport.info()
     print(df_sport.head())
-    df_sport['id_salarie'] = df_sport['id_salarie'].apply(lambda x: str(x).strip())
-    df_hr['id_salarie'] = df_hr['id_salarie'].apply(lambda x: str(x).strip())
+
     return df_hr, df_sport
 
 
@@ -74,7 +82,7 @@ def charger_donnees_references():
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#pyclient-error-consumer
 # https://www.redpanda.com/blog/python-redpanda-kafka-api-tutorial
 consumer = Consumer({
-    "bootstrap.servers": os.getenv("KAFTKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
+    "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
     "security.protocol": "SASL_PLAINTEXT",
     "sasl.mechanism": "SCRAM-SHA-256",
     "sasl.username": os.environ["REDPANDA_USER"],
@@ -116,19 +124,31 @@ try:
         print(f"{topic_info}, {message_info}")
     
         donnee = json.loads(message.value().decode('utf-8'))
-        print(donnee['ID Salarié'])
-        print(donnee['Type de sport'])
-        donnee_formatee = formater_donnees(donnee)
-        print(donnee_formatee)
-        id_salarie = str(donnee['ID Salarié']).strip()
-        sport = donnee['Type de sport']   
+        donnee_athlete = donnee['athlete']
+        id_athlete = str(donnee_athlete['id']).strip()
+
+        comment = donnee['description']
+        print(id_athlete)
+        print(donnee['sport_type'])
         
-        if id_salarie in df_sport['id_salarie'].values:
+        sport = donnee['sport_type']
+
         
+        
+        if id_athlete in df_hr['id_strava'].values:
+            
+            id_salarie = df_hr.loc[df_hr['id_strava'] == id_athlete,'id_salarie'].iloc[0]
             # Récupération du sport déclaré
             sport_declare = df_sport.loc[df_sport['id_salarie'] == id_salarie,'sport_declare'].iloc[0]
-        
-            if pd.notna(sport_declare) and sport_declare == sport:
+            
+            donnee_up = donnee.copy()
+            donnee_up.update({"sport_declare": sport_declare})
+            donnee_formatee = formater_donnees(donnee_up)
+            print(donnee_formatee)
+
+            sport_type_strava = df_sport.loc[df_sport['id_salarie'] == id_salarie,'sport_type_strava'].iloc[0]
+            
+            if pd.notna(sport_declare) and sport_type_strava == sport:
         
                 # Récupération des informations RH
                 salarie = df_hr.loc[df_hr['id_salarie'] == id_salarie,['nom', 'prenom']]
@@ -137,7 +157,7 @@ try:
                     nom = salarie.iloc[0]['nom']
                     prenom = salarie.iloc[0]['prenom']
                     nom_complet = f"{prenom} {nom}"  
-                    rep = chaine.invoke({"data": donnee_formatee , "nom_complet": nom_complet,"commentaire": "optionnel"}) # La réponse est générée uniquement si le salarié a déclaré au RH le sport.
+                    rep = chaine.invoke({"data": donnee_formatee , "nom_complet": nom_complet,"commentaire": comment}) # La réponse est générée uniquement si le salarié a déclaré au RH le sport.
                     print(rep)
 
                     # Envoie des notifications Slack.
@@ -149,9 +169,9 @@ try:
                         send_message_slack(text_to_send=rep)
                     
                     # Il s'agit de récupérer les informations pour la sauvegarde dans la base de données.
-                    row = [id_salarie,sport,topic_info,message_info,json.dumps(donnee_formatee,ensure_ascii=False),rep]
+                    row = [id_salarie,sport_declare,sport,topic_info,message_info,json.dumps(donnee_formatee,ensure_ascii=False),rep]
                     # json.dumps() pour convertir le dictionnaire donnee_formatee en JSON avant envoi dans SQL
-                    df = pd.DataFrame([row],columns=["id_salarie","sport","topic_info","message_info","donnee formatee","reponse_llm"])
+                    df = pd.DataFrame([row],columns=["id_salarie","sport_declare","sport_type","topic_info","message_info","donnee_formatee","reponse_llm"])
                     # Chargement des données dans PostgreSQL
                     load_data_psql(df,url_postgres=url_postgres,schema="raw",name_table="messages_slack",if_exists="append")
 

@@ -27,7 +27,7 @@ SELECT
     hr_data.*,
     distances.distance_meters,
     distances.duration_seconds,
-    "Pratique d'un sport"::VARCHAR AS sport_declare
+    LOWER(unaccent("Pratique d'un sport"::VARCHAR)) AS sport_declare
     FROM {{source('database_dss', 'sportive_data')}} sportive_data
     JOIN hr_data ON sportive_data."ID salarié"::VARCHAR = hr_data.id_salarie
     JOIN distances ON distances.id_salarie = hr_data.id_salarie 

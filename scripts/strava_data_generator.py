@@ -13,7 +13,7 @@ conf = {
     # Liste des brokers de départ. Le client se connecte à l'un d'eux, récupère
     # la liste complète du cluster, puis choisit le bon broker pour chaque message.
     # Ce sont les ports "external" du docker-compose.yml (un par broker).
-    "bootstrap.servers": "localhost:19092,localhost:29092,localhost:39092",
+    "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
 
     # Protocole de sécurité : SASL_PLAINTEXT = authentification par identifiant et mot de passe (SASL),
     # mais sans chiffrement TLS. Il correspond au docker-compose.yml, où il n'y a pas de TLS.
@@ -26,11 +26,11 @@ conf = {
 
     # Nom d'utilisateur : lit la variable d'environnement REDPANDA_USER,
     # et prend "superuser" par défaut si elle n'existe pas.
-    "sasl.username": os.getenv("REDPANDA_USER", "superuser"),
+    "sasl.username": os.environ["REDPANDA_USER"],
 
     # Mot de passe : même principe avec REDPANDA_PASSWORD.
     # La valeur par défaut est celle du docker-compose.yml (valeur de démo locale).
-    "sasl.password": os.getenv("REDPANDA_PASSWORD", "secretpassword"),
+    "sasl.password": os.environ["REDPANDA_PASSWORD"],
 
     # Fonction appelée quand le producteur rencontre une erreur globale
     # (connexion perdue, authentification refusée, broker injoignable...).
@@ -93,6 +93,86 @@ if DEV == "TRUE":
         "Triathlon": 4.8,
     }
 
+    # Dictionnaire avec des exemples de commentaires de sportifs
+    SPORT_COMMENTS = {
+        "Tennis": [
+            "Super match, de belles sensations !",
+            "Bon entraînement, encore du travail à faire.",
+            "Match intense, ça fait du bien !"
+        ],
+        "Badminton": [
+            "Belle session, des échanges incroyables !",
+            "Bon cardio aujourd'hui !",
+            "Quelques beaux smashs, ça progresse !"
+        ],
+        "Escalade": [
+            "Un nouveau niveau passé, trop content !",
+            "Belle session, les bras ont bien travaillé !",
+            "Enfin réussi cette voie !"
+        ],
+        "Randonnee": [
+            "Magnifique randonnée, les paysages étaient incroyables !",
+            "Une belle sortie pour prendre l'air.",
+            "Des kilomètres et du dénivelé, ça fait du bien !"
+        ],
+        "Triathlon": [
+            "Grosse séance, les trois disciplines au rendez-vous !",
+            "Enchaînement difficile mais très satisfait !",
+            "Une belle étape dans la préparation !"
+        ],
+        "Running": [
+            "Bonne sortie, de bonnes sensations !",
+            "Un peu dur au début, mais fier d'être allé au bout !",
+            "Petit run pour se vider la tête !"
+        ],
+        "Équitation": [
+            "Super séance, une belle complicité aujourd'hui !",
+            "Beaucoup de progrès, très content du travail !",
+            "Une magnifique balade à cheval !"
+        ],
+        "Voile": [
+            "Super navigation, les conditions étaient parfaites !",
+            "Belle sortie en mer aujourd'hui !",
+            "Du vent, des vagues et de bonnes sensations !"
+        ],
+        "Tennis de table": [
+            "Belle séance, des échanges bien disputés !",
+            "Un bon entraînement, ça progresse !",
+            "Match intense, vivement la revanche !"
+        ],
+        "Football": [
+            "Belle victoire en équipe !",
+            "Gros match, on n'a rien lâché !",
+            "Bonne séance, ça fait du bien de retrouver le terrain !"
+        ],
+        "Natation": [
+            "Bonne séance, de belles sensations dans l'eau !",
+            "Quelques longueurs de plus au compteur !",
+            "Dur mais efficace, très satisfait !"
+        ],
+        "Judo": [
+            "Super entraînement, beaucoup de travail au sol !",
+            "Des combats intenses aujourd'hui !",
+            "Toujours autant de plaisir sur le tatami !"
+        ],
+        "Basketball": [
+            "Belle session, quelques beaux shoots !",
+            "Gros match, on s'est bien battus !",
+            "Bon entraînement collectif aujourd'hui !"
+        ],
+        "Rugby": [
+            "Grosse séance, ça a bien tapé !",
+            "Fier de l'équipe, on n'a rien lâché !",
+            "Un bon match avec beaucoup d'engagement !"
+        ],
+        "Boxe": [
+            "Bonne séance, les poings ont chauffé !",
+            "Gros travail au sac aujourd'hui !",
+            "Un entraînement intense, ça fait du bien !"
+        ]
+    }
+
+
     # https://developers.strava.com/docs/reference/#api-models-SportType
     # Valeurs possibles pour le champ sport_type
     # AlpineSki, BackcountrySki, Badminton, Basketball, Canoeing, Cricket, Crossfit, Dance, EBikeRide, Elliptical, EMountainBikeRide, Golf, GravelRide, Handcycle, HighIntensityIntervalTraining, Hike, IceSkate, InlineSkate, Kayaking, Kitesurf, MountainBikeRide, NordicSki, Padel, PhysicalTherapy, Pickleball, Pilates, Racquetball, Ride, RockClimbing, RollerSki, Rowing, Run, Sail, Skateboard, Snowboard, Snowshoe, Soccer, Squash, StairStepper, StandUpPaddling, Surfing, Swim, TableTennis, Tennis, TrailRun, Velomobile, VirtualRide, VirtualRow, VirtualRun, Volleyball, Walk, WeightTraining, Wheelchair, Windsurf, Workout, Yoga
@@ -149,9 +229,14 @@ if DEV == "TRUE":
     # Période temporelle de génération des données
     debut = datetime(2025, 11, 1)
     fin = datetime(2026, 11, 11)
+
+    # Base d'identifiant propre à ce lancement : timestamp en millisecondes × 1000
+    base_id = int(time.time() * 1000) * 1000
     
-    for id_activite in range(1,101):
+    for i in range(1,101):
+        id_activite = base_id+i
         id_salarie = random.choice(SALARIE_ID)
+        id_athlete = id_salarie + 100000000
         sport = random.choice(sports)
         distance = random.randint(*SPORT_TYPE_DIST_M[sport])
         
@@ -167,26 +252,40 @@ if DEV == "TRUE":
         seconde = random.randint(0,59)
         date = jour.replace(hour=heure, minute=minute, second=seconde)
         date_format = date.strftime("%Y-%m-%dT%H:%M:%SZ") # Strava met aussi un Z ici
-    
-        # Génération de la date de fin
-        #date_fin = date + timedelta(seconds=temps_ecoule)
-        #date_fin_format = date_fin.strftime("%d-%m-%Y %H:%M:%S")
+
         
         # Création du message
-        
-        data = {
-            "id":id_activite,
-            "name": id_salarie, #name est un champ libre dans Strava, il peut être ututilisé pour intégrer l'identifiant du salarié.
-            "sport_type": STRAVA_SPORT_TYPE[sport],
+        # Avec l'API Strava les données sont récupérées via le champ (getLoggedInAthleteActivities) https://developers.strava.com/docs/reference/#api-Activities-getLoggedInAthleteActivities. Les données ici sont volontairement réduites aux données utiles pour le projet.
+        data = [{
+            
+            "athlete" : {"id" : id_athlete,"resource_state" : 1}, # Ici pour simplifier, id de l'athlete est égale à l'id_salarie mais dans la vraie vie, le salarie devra donner son id athlete à l'entreprise qui l'inclura dans sa base de données.
+            "name": sport,  # name est un champ libre dans Strava; ici utile pour les sports qui sont inconnus de Strava et qui auront un sport_type égale à Workout.
+            "elapsed_time": temps_ecoule,
             "distance": distance,
+            "sport_type": STRAVA_SPORT_TYPE[sport],
+            "id":id_activite,
             "start_date": date_format,
-            "elapsed_time": temps_ecoule,            
+                        
+        }]
+
+        #Avec l'API Strava, le champ description se récupère via (getActivityById) https://developers.strava.com/docs/reference/#api-Activities-getActivityById
+
+        comment = random.choice([None] + SPORT_COMMENTS[sport])
+        
+        comments = {
+            "id": id_activite,
+            "description": comment,  # champ libre pour permettre au sportif de faire ses commentaires.
         }
-        print(data)
+        
+        
+        merged_data = data[0].copy()
+        merged_data.update(comments)
+        print(merged_data)
+        
         producer.produce(
             topic=topic, # topic dans lequel on va envoyer le message
             key=str(id_activite)+"-"+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()), # clé du message (ici l'id du ticket et l'id du client et la date et l'heure de la demande)
-            value=json.dumps(data).encode('utf-8'), # valeur du message (ici data en format JSON) et encodé en UTF-8
+            value=json.dumps(merged_data).encode('utf-8'), # valeur du message (ici data en format JSON) et encodé en UTF-8
             callback=delivery_report # fonction de rappel pour signaler la livraison du message
         )
         producer.poll(0) # permet de traiter les messages en attente dans le buffer du producteur sinon, les messages ne seront pas envoyés tant que le buffer n'est pas plein

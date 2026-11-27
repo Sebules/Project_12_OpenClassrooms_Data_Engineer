@@ -1,63 +1,63 @@
-sport_type_strava,libelle_francais
-AlpineSki,Ski alpin
-BackcountrySki,Ski de randonnée
-Badminton,Badminton
-Basketball,Basketball
-Canoeing,Canoë
-Cricket,Cricket
-Crossfit,CrossFit
-Dance,Danse
-EBikeRide,Vélo à assistance électrique
-Elliptical,Vélo elliptique
-EMountainBikeRide,VTT à assistance électrique
-Golf,Golf
-GravelRide,Vélo gravel
-Handcycle,Handbike
-HighIntensityIntervalTraining,Entraînement fractionné de haute intensité (HIIT)
-Hike,Randonnée
-IceSkate,Patinage sur glace
-InlineSkate,Roller en ligne
-Kayaking,Kayak
-Kitesurf,Kitesurf
-MountainBikeRide,VTT
-NordicSki,Ski de fond
-Padel,Padel
-PhysicalTherapy,Kinésithérapie
-Pickleball,Pickleball
-Pilates,Pilates
-Racquetball,Racquetball
-Ride,Vélo
-RockClimbing,Escalade
-RollerSki,Ski à roulettes
-Rowing,Aviron
-Run,Course à pied
-Run,Runing
-Sail,Voile
-Skateboard,Skateboard
-Snowboard,Snowboard
-Snowshoe,Raquettes à neige
-Soccer,Football
-Squash,Squash
-StairStepper,Simulateur d'escaliers
-StandUpPaddling,Stand-up paddle
-Surfing,Surf
-Swim,Natation
-TableTennis,Tennis de table
-Tennis,Tennis
-TrailRun,Course en sentier (trail)
-Velomobile,Vélomobile
-VirtualRide,Vélo virtuel
-VirtualRow,Aviron virtuel
-VirtualRun,Course à pied virtuelle
-Volleyball,Volleyball
-Walk,Marche
-WeightTraining,Musculation
-Wheelchair,Fauteuil roulant
-Windsurf,Planche à voile
-Workout,Séance d'entraînement (autre)
-Workout,Triathlon
-Workout,Équitation
-Workout,Judo
-Workout,Rugby
-Workout,Boxe
-Yoga,Yoga
+sport_type_strava,libelle_francais,distance_min_m,distance_max_m,duree_min_s,duree_max_s
+AlpineSki,Ski alpin,3000,80000,3600,28800
+BackcountrySki,Ski de randonnée,3000,30000,5400,32400
+Badminton,Badminton,0,0,1800,7200
+Basketball,Basketball,0,0,2400,9000
+Canoeing,Canoë,2000,30000,1800,18000
+Cricket,Cricket,0,0,3600,28800
+Crossfit,CrossFit,0,0,1800,5400
+Dance,Danse,0,0,1800,10800
+EBikeRide,Vélo à assistance électrique,3000,150000,1200,28800
+Elliptical,Vélo elliptique,0,15000,900,5400
+EMountainBikeRide,VTT à assistance électrique,3000,100000,1800,25200
+Golf,Golf,0,15000,5400,21600
+GravelRide,Vélo gravel,5000,200000,1800,36000
+Handcycle,Handbike,3000,80000,1800,21600
+HighIntensityIntervalTraining,Entraînement fractionné de haute intensité (HIIT),0,0,900,5400
+Hike,Randonnée,2000,35000,3600,43200
+IceSkate,Patinage sur glace,0,20000,1800,10800
+InlineSkate,Roller en ligne,2000,60000,1200,18000
+Kayaking,Kayak,2000,40000,1800,21600
+Kitesurf,Kitesurf,0,80000,1800,14400
+MountainBikeRide,VTT,3000,100000,1800,28800
+NordicSki,Ski de fond,3000,60000,1800,21600
+Padel,Padel,0,0,2700,7200
+PhysicalTherapy,Kinésithérapie,0,0,900,5400
+Pickleball,Pickleball,0,0,1800,7200
+Pilates,Pilates,0,0,1800,5400
+Racquetball,Racquetball,0,0,1800,5400
+Ride,Vélo,5000,200000,1800,36000
+RockClimbing,Escalade,0,0,1800,14400
+RollerSki,Ski à roulettes,3000,50000,1800,14400
+Rowing,Aviron,2000,30000,1200,10800
+Run,Course à pied,1000,50000,600,21600
+Run,Runing,1000,50000,600,21600
+Sail,Voile,5000,150000,3600,72000
+Skateboard,Skateboard,0,30000,900,14400
+Snowboard,Snowboard,3000,80000,3600,28800
+Snowshoe,Raquettes à neige,2000,25000,3600,28800
+Soccer,Football,0,0,3000,9000
+Squash,Squash,0,0,1200,5400
+StairStepper,Simulateur d'escaliers,0,0,600,3600
+StandUpPaddling,Stand-up paddle,2000,30000,1800,14400
+Surfing,Surf,0,15000,1800,14400
+Swim,Natation,100,5000,180,7200
+TableTennis,Tennis de table,0,0,1800,7200
+Tennis,Tennis,0,0,2700,10800
+TrailRun,Course en sentier (trail),3000,100000,1800,108000
+Velomobile,Vélomobile,5000,200000,1800,36000
+VirtualRide,Vélo virtuel,5000,150000,1200,25200
+VirtualRow,Aviron virtuel,500,30000,600,10800
+VirtualRun,Course à pied virtuelle,1000,50000,600,21600
+Volleyball,Volleyball,0,0,1800,9000
+Walk,Marche,500,40000,600,36000
+WeightTraining,Musculation,0,0,1800,7200
+Wheelchair,Fauteuil roulant,500,50000,600,18000
+Windsurf,Planche à voile,0,60000,1800,14400
+Workout,Séance d'entraînement (autre),0,226000,600,61200
+Workout,Triathlon,25000,226000,3600,61200
+Workout,Équitation,2000,30000,1800,14400
+Workout,Judo,0,0,2700,9000
+Workout,Rugby,0,0,3000,9000
+Workout,Boxe,0,0,1200,7200
+Yoga,Yoga,0,0,1200,7200

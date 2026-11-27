@@ -2,7 +2,7 @@ import pandas as pd
 import os
 import json
 import sys
-sys.path.insert(0, ".")
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from functions.load_data_postgres import load_data_psql
 from sqlalchemy import create_engine, text
@@ -35,11 +35,11 @@ except Exception as e:
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#pyclient-error-consumer
 # https://www.redpanda.com/blog/python-redpanda-kafka-api-tutorial
 consumer = Consumer({
-    "bootstrap.servers": "localhost:19092,localhost:29092,localhost:39092",
+    "bootstrap.servers": os.getenv("KAFTKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
     "security.protocol": "SASL_PLAINTEXT",
     "sasl.mechanism": "SCRAM-SHA-256",
-    "sasl.username": os.getenv("REDPANDA_USER", "superuser"),
-    "sasl.password": os.getenv("REDPANDA_PASSWORD", "secretpassword"),
+    "sasl.username": os.environ["REDPANDA_USER"],
+    "sasl.password": os.environ["REDPANDA_PASSWORD"],
     "group.id": "groupe_postgres",
     "auto.offset.reset":"earliest",
     "error_cb": lambda err: print(f"Erreur Kafka : {err}"),
@@ -64,8 +64,8 @@ try:
         print(f"{topic_info}, {message_info}")
         
         lignes.append(json.loads(message.value().decode('utf-8')))
-        
         df = pd.DataFrame(lignes)
+        df["athlete"] = df["athlete"].apply(json.dumps) # nécessaire à cause du format: "athlete": {"id": 18246,"resource_state": 1}
         load_data_psql(df,url_postgres,'raw','donnees_strava_raw',if_exists="append")
         lignes = []
         
