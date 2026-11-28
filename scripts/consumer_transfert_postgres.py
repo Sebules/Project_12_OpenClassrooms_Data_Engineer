@@ -35,7 +35,7 @@ except Exception as e:
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#pyclient-error-consumer
 # https://www.redpanda.com/blog/python-redpanda-kafka-api-tutorial
 consumer = Consumer({
-    "bootstrap.servers": os.getenv("KAFTKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
+    "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS","localhost:19092,localhost:29092,localhost:39092"),
     "security.protocol": "SASL_PLAINTEXT",
     "sasl.mechanism": "SCRAM-SHA-256",
     "sasl.username": os.environ["REDPANDA_USER"],

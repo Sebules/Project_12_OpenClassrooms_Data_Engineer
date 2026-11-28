@@ -225,76 +225,88 @@ if DEV == "TRUE":
     # Liste des sports tirée du dictionnaire
     sports = list(SPORT_TYPE_DIST_M.keys())
 
+    def generation_activites(nb,debut,fin):     
         
-    # Période temporelle de génération des données
-    debut = datetime(2025, 11, 1)
-    fin = datetime(2026, 11, 11)
-
-    # Base d'identifiant propre à ce lancement : timestamp en millisecondes × 1000
-    base_id = int(time.time() * 1000) * 1000
+        # Base d'identifiant propre à ce lancement : timestamp en millisecondes × 1000
+        base_id = int(time.time() * 1000) * 1000
+        
+        for i in range(1,nb+1):
+            id_activite = base_id+i
+            id_salarie = random.choice(SALARIE_ID)
+            id_athlete = id_salarie + 100000000
+            sport = random.choice(sports)
+            distance = random.randint(*SPORT_TYPE_DIST_M[sport])
+            
+            if sport in DUREE_MOYENNE_S:
+                temps_ecoule = int(DUREE_MOYENNE_S[sport])
+            else:
+                temps_ecoule = int(distance/VITESSE_MOYENNE_MS[sport])
+                
+            # Génération de la date de début
+            jour = debut + timedelta(days=random.randint(0, (fin - debut).days - 1))
+            heure = random.randint(5,23)
+            minute = random.randint(0,59)
+            seconde = random.randint(0,59)
+            date = jour.replace(hour=heure, minute=minute, second=seconde)
+            date_format = date.strftime("%Y-%m-%dT%H:%M:%SZ") # Strava met aussi un Z ici
     
-    for i in range(1,101):
-        id_activite = base_id+i
-        id_salarie = random.choice(SALARIE_ID)
-        id_athlete = id_salarie + 100000000
-        sport = random.choice(sports)
-        distance = random.randint(*SPORT_TYPE_DIST_M[sport])
-        
-        if sport in DUREE_MOYENNE_S:
-            temps_ecoule = int(DUREE_MOYENNE_S[sport])
-        else:
-            temps_ecoule = int(distance/VITESSE_MOYENNE_MS[sport])
             
-        # Génération de la date de début
-        jour = debut + timedelta(days=random.randint(0, (fin - debut).days - 1))
-        heure = random.randint(5,23)
-        minute = random.randint(0,59)
-        seconde = random.randint(0,59)
-        date = jour.replace(hour=heure, minute=minute, second=seconde)
-        date_format = date.strftime("%Y-%m-%dT%H:%M:%SZ") # Strava met aussi un Z ici
-
-        
-        # Création du message
-        # Avec l'API Strava les données sont récupérées via le champ (getLoggedInAthleteActivities) https://developers.strava.com/docs/reference/#api-Activities-getLoggedInAthleteActivities. Les données ici sont volontairement réduites aux données utiles pour le projet.
-        data = [{
+            # Création du message
+            # Avec l'API Strava les données sont récupérées via le champ (getLoggedInAthleteActivities) https://developers.strava.com/docs/reference/#api-Activities-getLoggedInAthleteActivities. Les données ici sont volontairement réduites aux données utiles pour le projet.
+            data = [{
+                
+                "athlete" : {"id" : id_athlete,"resource_state" : 1}, # Ici pour simplifier, id de l'athlete est égale à l'id_salarie mais dans la vraie vie, le salarie devra donner son id athlete à l'entreprise qui l'inclura dans sa base de données.
+                "name": sport,  # name est un champ libre dans Strava; ici utile pour les sports qui sont inconnus de Strava et qui auront un sport_type égale à Workout.
+                "elapsed_time": temps_ecoule,
+                "distance": distance,
+                "sport_type": STRAVA_SPORT_TYPE[sport],
+                "id":id_activite,
+                "start_date": date_format,
+                            
+            }]
+    
+            #Avec l'API Strava, le champ description se récupère via (getActivityById) https://developers.strava.com/docs/reference/#api-Activities-getActivityById
+    
+            comment = random.choice([None] + SPORT_COMMENTS[sport])
             
-            "athlete" : {"id" : id_athlete,"resource_state" : 1}, # Ici pour simplifier, id de l'athlete est égale à l'id_salarie mais dans la vraie vie, le salarie devra donner son id athlete à l'entreprise qui l'inclura dans sa base de données.
-            "name": sport,  # name est un champ libre dans Strava; ici utile pour les sports qui sont inconnus de Strava et qui auront un sport_type égale à Workout.
-            "elapsed_time": temps_ecoule,
-            "distance": distance,
-            "sport_type": STRAVA_SPORT_TYPE[sport],
-            "id":id_activite,
-            "start_date": date_format,
-                        
-        }]
+            comments = {
+                "id": id_activite,
+                "description": comment,  # champ libre pour permettre au sportif de faire ses commentaires.
+            }
+            
+            
+            merged_data = data[0].copy()
+            merged_data.update(comments)
+            # print(merged_data)
+            
+            producer.produce(
+                topic=topic, # topic dans lequel on va envoyer le message
+                key=str(id_activite)+"-"+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()), # clé du message (ici l'id du ticket et l'id du client et la date et l'heure de la demande)
+                value=json.dumps(merged_data).encode('utf-8'), # valeur du message (ici data en format JSON) et encodé en UTF-8
+                callback=delivery_report # fonction de rappel pour signaler la livraison du message
+            )
+            producer.poll(0) # permet de traiter les messages en attente dans le buffer du producteur sinon, les messages ne seront pas envoyés tant que le buffer n'est pas plein
+            #time.sleep(1) # pause d'une seconde entre chaque envoi de message sinon, les messages seront envoyés trop rapidement et le producteur risque de saturer le buffer et de perdre des messages
+            
+        restants = producer.flush(15) # permet de vider le buffer du producteur et d'attendre que tous les messages en attente soient envoyés avant de quitter le programme
+        if restants > 0:
+            print(f"{restants} messages non livrés")
 
-        #Avec l'API Strava, le champ description se récupère via (getActivityById) https://developers.strava.com/docs/reference/#api-Activities-getActivityById
+    # 1) Historique sur un an 
+    # Période temporelle de génération des données               
+    aujourdhui = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    debut = aujourdhui - timedelta(days=365)
+    
+    generation_activites(nb=10000, debut=debut, fin=aujourdhui)
 
-        comment = random.choice([None] + SPORT_COMMENTS[sport])
-        
-        comments = {
-            "id": id_activite,
-            "description": comment,  # champ libre pour permettre au sportif de faire ses commentaires.
-        }
-        
-        
-        merged_data = data[0].copy()
-        merged_data.update(comments)
-        print(merged_data)
-        
-        producer.produce(
-            topic=topic, # topic dans lequel on va envoyer le message
-            key=str(id_activite)+"-"+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()), # clé du message (ici l'id du ticket et l'id du client et la date et l'heure de la demande)
-            value=json.dumps(merged_data).encode('utf-8'), # valeur du message (ici data en format JSON) et encodé en UTF-8
-            callback=delivery_report # fonction de rappel pour signaler la livraison du message
-        )
-        producer.poll(0) # permet de traiter les messages en attente dans le buffer du producteur sinon, les messages ne seront pas envoyés tant que le buffer n'est pas plein
-        #time.sleep(1) # pause d'une seconde entre chaque envoi de message sinon, les messages seront envoyés trop rapidement et le producteur risque de saturer le buffer et de perdre des messages
-        
-    restants = producer.flush(15) # permet de vider le buffer du producteur et d'attendre que tous les messages en attente soient envoyés avant de quitter le programme
-    if restants > 0:
-        print(f"{restants} messages non livrés")
+    # 2) Flux quotidien : le programme reste actif et génère des données chaque jour
+    NB_PAR_JOUR = 100   # nombre d'activités générées par jour, à ajuster
 
+    while True:
+        aujourdhui = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        generation_activites(NB_PAR_JOUR, aujourdhui, aujourdhui + timedelta(days=1))
+        print("Données du jour envoyées, prochaine génération dans 24h")
+        time.sleep(24 * 3600)   # attend 24h avant le prochain envoi
 else:
     print("Lancement du chargement de données depuis l'API Strava")
     
