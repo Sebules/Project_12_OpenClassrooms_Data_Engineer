@@ -1,0 +1,12 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 18:16:38.114163
+Code retour : 1
+
+========== RESULTATS DU SCAN ==========
+
+========== ERREURS ==========
+no such service: soda_core_projet
+
+STATUT FINAL : ECHEC

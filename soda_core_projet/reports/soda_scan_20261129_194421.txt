@@ -1,0 +1,26 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 19:44:23.928209
+Code retour : 3
+
+========== RESULTATS DU SCAN ==========
+[18:44:22] Soda Core 3.5.6
+[18:44:23] Path "V" does not exist
+[18:44:23] Scan summary:
+[18:44:23] 3/3 checks PASSED: 
+[18:44:23]     stg_donnees_rh_non_confidentiel in my_postgres
+[18:44:23]       row_count > 0 [PASSED]
+[18:44:23]       Negative distances [PASSED]
+[18:44:23]       missing_count(id_salarie) = 0 [PASSED]
+[18:44:23] 1 errors.
+[18:44:23] Oops! 1 error. 0 failures. 0 warnings. 3 pass.
+ERRORS:
+[18:44:23] Path "V" does not exist
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-d5e20d976c61 Creating 
+ Container soda_core_projet-soda-run-d5e20d976c61 Created 
+
+
+STATUT FINAL : ECHEC

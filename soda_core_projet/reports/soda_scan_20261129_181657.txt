@@ -1,0 +1,20 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 18:16:59.936629
+Code retour : 0
+
+========== RESULTATS DU SCAN ==========
+[17:16:58] Soda Core 3.5.6
+[17:16:59] Scan summary:
+[17:16:59] 2/2 checks PASSED: 
+[17:16:59]     stg_donnees_rh_non_confidentiel in my_postgres
+[17:16:59]       row_count > 0 [PASSED]
+[17:16:59]       missing_count(id_salarie) = 0 [PASSED]
+[17:16:59] All is good. No failures. No warnings. No errors.
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-7927f7d2031e Creating 
+ Container soda_core_projet-soda-run-7927f7d2031e Created 
+
+STATUT FINAL : SUCCES

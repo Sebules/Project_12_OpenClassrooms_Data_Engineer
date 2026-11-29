@@ -1,0 +1,25 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 19:39:48.684077
+Code retour : 3
+
+========== RESULTATS DU SCAN ==========
+[18:39:47] Soda Core 3.5.6
+[18:39:47] Invalid check "failed rows query": mismatched input ' ' expecting <EOF>
+[18:39:47] Scan summary:
+[18:39:47] 2/2 checks PASSED: 
+[18:39:47]     stg_donnees_rh_non_confidentiel in my_postgres
+[18:39:47]       row_count > 0 [PASSED]
+[18:39:47]       missing_count(id_salarie) = 0 [PASSED]
+[18:39:47] 1 errors.
+[18:39:47] Oops! 1 error. 0 failures. 0 warnings. 2 pass.
+ERRORS:
+[18:39:47] Invalid check "failed rows query": mismatched input ' ' expecting <EOF>
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-ed007e75d240 Creating 
+ Container soda_core_projet-soda-run-ed007e75d240 Created 
+
+
+STATUT FINAL : ECHEC

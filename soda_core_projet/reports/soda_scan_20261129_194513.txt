@@ -1,0 +1,36 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 19:45:16.254012
+Code retour : 0
+
+========== RESULTATS DU SCAN ==========
+[18:45:15] Soda Core 3.5.6
+[18:45:15] Reading configuration file "configuration.yml"
+[18:45:15] Reading SodaCL file "checks.yml"
+[18:45:15] Scan execution starts
+[18:45:15] Postgres connection properties: host="host.docker.internal", port="5435", database="database_dss", user="postgres", options="-c search_path=analytics", connection_timeout="None"
+[18:45:15] Query 1.my_postgres.stg_donnees_rh_non_confidentiel.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END) 
+FROM analytics.stg_donnees_rh_non_confidentiel
+[18:45:15] Scan summary:
+[18:45:15] 1/1 query OK
+[18:45:15]   1.my_postgres.stg_donnees_rh_non_confidentiel.aggregation[0] [OK] 0:00:00.009507
+[18:45:15] 3/3 checks PASSED: 
+[18:45:15]     stg_donnees_rh_non_confidentiel in my_postgres
+[18:45:15]       row_count > 0 [checks.yml] [PASSED]
+[18:45:15]         check_value: 161
+[18:45:15]       Negative distances [checks.yml] [PASSED]
+[18:45:15]         check_value: 0
+[18:45:15]       missing_count(id_salarie) = 0 [checks.yml] [PASSED]
+[18:45:15]         check_value: 0
+[18:45:15] All is good. No failures. No warnings. No errors.
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-c4629f84470c Creating 
+ Container soda_core_projet-soda-run-c4629f84470c Created 
+
+STATUT FINAL : SUCCES

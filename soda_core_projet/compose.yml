@@ -1,0 +1,29 @@
+networks:
+  postgres-network:
+    external: true
+    name: projet_12_default  # À remplacer par le réseau trouvé avec docker inspect
+
+services:
+  soda:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: soda-postgres:3.5.6 # image créée avec le Dockerfile
+    container_name: soda_core_projet
+    env_file:
+      - .env
+
+    volumes:
+      - ./:/soda
+
+    working_dir: /soda
+
+    command:
+      - scan
+      - -d
+      - my_postgres
+      - -c
+      - configuration.yml
+      - checks.yml
+      - -V

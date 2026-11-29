@@ -1,0 +1,12 @@
+checks for stg_donnees_rh_non_confidentiel:
+
+  # Vérifier que la table n'est pas vide
+  - row_count > 0
+
+  # Vérifier l'absence de valeurs NULL
+  - missing_count(id_salarie) = 0
+  
+  # Vérifier les distances négatives
+  - failed rows:
+      name: Negative distances
+      fail condition: distance_meters < 0
