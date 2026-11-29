@@ -1,6 +1,6 @@
 import pandas as pd
 import os
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, text, inspect
 
 def load_data_psql(fichier,url_postgres,schema:str,name_table:str, if_exists='replace'):
 
@@ -19,15 +19,29 @@ def load_data_psql(fichier,url_postgres,schema:str,name_table:str, if_exists='re
     print(f"Colonnes : {list(df.columns)}")
     # Connexion à PostgreSQL
     engine = create_engine(url_postgres)
-    # Création du schéma si nécessaire
+    
+    
     with engine.begin() as conn:
-      conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
+        # Création du schéma si nécessaire
+        conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
+        
+        # Vérification de l'existence de la table
+        table_existe = inspect(conn).has_table(name_table, schema=schema)
+        
+        if if_exists == 'replace' and table_existe:
+            # On vide la table sans la supprimer : les vues dépendantes restent en place
+            conn.execute(text(f'TRUNCATE TABLE "{schema}"."{name_table}"'))
+            mode = 'append'
+        else:
+            # Table inexistante (replace crée la table) ou autre mode demandé
+            mode = if_exists
+            
     # Création de la table dans PostgreSQL
     df.to_sql(
     name=name_table,
     con=engine,
     schema=schema,
-    if_exists=if_exists,
+    if_exists=mode,
     index=False
     )
     print("Chargement PostgreSQL terminé avec succès !")
