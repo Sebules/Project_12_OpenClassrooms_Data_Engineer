@@ -1,0 +1,213 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 23:14:29.922486
+Code retour : 3
+
+========== RESULTATS DU SCAN ==========
+[22:14:28] Soda Core 3.5.6
+[22:14:28] Reading configuration file "configuration.yml"
+[22:14:28] Reading SodaCL file "checks.yml"
+[22:14:28] Scan execution starts
+[22:14:28] Postgres connection properties: host="host.docker.internal", port="5435", database="database_dss", user="postgres", options="-c search_path=analytics", connection_timeout="None"
+[22:14:29] Query 1.my_postgres.dim_salaries_sportdatasolution.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+[22:14:29] Query execution error in 1.my_postgres.dim_salaries_sportdatasolution.aggregation[0]: operator does not exist: date ~ unknown
+LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+  | operator does not exist: date ~ unknown
+  | LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+  | Stacktrace:
+  | Traceback (most recent call last):
+  |   File "/usr/local/lib/python3.11/site-packages/soda/execution/query/query.py", line 145, in _execute_cursor
+  |     cursor.execute(self.sql)
+  | psycopg2.errors.UndefinedFunction: operator does not exist: date ~ unknown
+  | LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+
+[22:14:29] Query 2.my_postgres.fact_activites_sport_salaries.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+[22:14:29] Query execution error in 2.my_postgres.fact_activites_sport_salaries.aggregation[0]: operator does not exist: date ~ unknown
+LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+  | operator does not exist: date ~ unknown
+  | LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+  | Stacktrace:
+  | Traceback (most recent call last):
+  |   File "/usr/local/lib/python3.11/site-packages/soda/execution/query/query.py", line 145, in _execute_cursor
+  |     cursor.execute(self.sql)
+  | psycopg2.errors.UndefinedFunction: operator does not exist: date ~ unknown
+  | LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+
+[22:14:29] Metrics 'row_count' were not computed for check 'row_count > 0'
+[22:14:29] Metrics 'row_count' were not computed for check 'failed rows'
+[22:14:29] Metrics 'missing_count' were not computed for check 'missing_count(id_salarie) = 0'
+[22:14:29] Metrics 'row_count' were not computed for check 'row_count > 0'
+[22:14:29] Metrics 'row_count' were not computed for check 'failed rows'
+[22:14:29] Metrics 'missing_count' were not computed for check 'missing_count(id_activite) = 0'
+[22:14:29] Metrics 'missing_count' were not computed for check 'missing_count(id_salarie) = 0'
+[22:14:29] Scan summary:
+[22:14:29] 2/2 queries ERROR
+[22:14:29]   1.my_postgres.dim_salaries_sportdatasolution.aggregation[0] [ERROR] 0:00:00.011730
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+[22:14:29]     operator does not exist: date ~ unknown
+    LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+                                                                 ^
+    HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+[22:14:29]   2.my_postgres.fact_activites_sport_salaries.aggregation[0] [ERROR] 0:00:00.009408
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+[22:14:29]     operator does not exist: date ~ unknown
+    LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+                                                                 ^
+    HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+[22:14:29] 2/9 checks PASSED: 
+[22:14:29]     dim_salaries_sportdatasolution in my_postgres
+[22:14:29]       invalid_percent(date_embauche) < 1% [checks.yml] [PASSED]
+[22:14:29]         check_value: 0.0
+[22:14:29]         row_count: <soda.common.undefined_instance.Undefined object at 0x74ed1c878150>
+[22:14:29]         invalid_count: <soda.common.undefined_instance.Undefined object at 0x74ed1c878150>
+[22:14:29]     fact_activites_sport_salaries in my_postgres
+[22:14:29]       invalid_percent(date_debut) < 1% [checks.yml] [PASSED]
+[22:14:29]         check_value: 0.0
+[22:14:29]         row_count: <soda.common.undefined_instance.Undefined object at 0x74ed1c878150>
+[22:14:29]         invalid_count: <soda.common.undefined_instance.Undefined object at 0x74ed1c878150>
+[22:14:29] 7/9 checks NOT EVALUATED: 
+[22:14:29]     dim_salaries_sportdatasolution in my_postgres
+[22:14:29]       row_count > 0 [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29]       Negative distances [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29]       missing_count(id_salarie) = 0 [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29]     fact_activites_sport_salaries in my_postgres
+[22:14:29]       row_count > 0 [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29]       Negative distances [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29]       missing_count(id_activite) = 0 [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29]       missing_count(id_salarie) = 0 [checks.yml] [NOT EVALUATED]
+[22:14:29]         check_value: None
+[22:14:29] 7 checks not evaluated.
+[22:14:29] 9 errors.
+[22:14:29] Oops! 9 errors. 0 failures. 0 warnings. 2 pass.
+ERRORS:
+[22:14:29] Query execution error in 1.my_postgres.dim_salaries_sportdatasolution.aggregation[0]: operator does not exist: date ~ unknown
+LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+  | operator does not exist: date ~ unknown
+  | LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+  | Stacktrace:
+  | Traceback (most recent call last):
+  |   File "/usr/local/lib/python3.11/site-packages/soda/execution/query/query.py", line 145, in _execute_cursor
+  |     cursor.execute(self.sql)
+  | psycopg2.errors.UndefinedFunction: operator does not exist: date ~ unknown
+  | LINE 5: ...OT (date_embauche IS NULL) AND NOT (date_embauche ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+
+[22:14:29] Query execution error in 2.my_postgres.fact_activites_sport_salaries.aggregation[0]: operator does not exist: date ~ unknown
+LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[1-9]|[12][0-9]|3[01])[-\./](0?[1-9]|1[012])[-\./]([12][0-9])?\d\d *$') THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+  | operator does not exist: date ~ unknown
+  | LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+  | Stacktrace:
+  | Traceback (most recent call last):
+  |   File "/usr/local/lib/python3.11/site-packages/soda/execution/query/query.py", line 145, in _execute_cursor
+  |     cursor.execute(self.sql)
+  | psycopg2.errors.UndefinedFunction: operator does not exist: date ~ unknown
+  | LINE 6: ...WHEN NOT (date_debut IS NULL) AND NOT (date_debut ~ '^ *(0?[...
+  |                                                              ^
+  | HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+
+
+[22:14:29] Metrics 'row_count' were not computed for check 'row_count > 0'
+[22:14:29] Metrics 'row_count' were not computed for check 'failed rows'
+[22:14:29] Metrics 'missing_count' were not computed for check 'missing_count(id_salarie) = 0'
+[22:14:29] Metrics 'row_count' were not computed for check 'row_count > 0'
+[22:14:29] Metrics 'row_count' were not computed for check 'failed rows'
+[22:14:29] Metrics 'missing_count' were not computed for check 'missing_count(id_activite) = 0'
+[22:14:29] Metrics 'missing_count' were not computed for check 'missing_count(id_salarie) = 0'
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-41b957a31cf8 Creating 
+ Container soda_core_projet-soda-run-41b957a31cf8 Created 
+
+
+STATUT FINAL : ECHEC

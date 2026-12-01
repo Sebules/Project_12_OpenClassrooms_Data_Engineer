@@ -1,0 +1,34 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-12-01 13:45:57.779504
+Code retour : 0
+
+========== RESULTATS DU SCAN ==========
+[13:45:56] Soda Core 3.5.6
+python-dotenv could not parse statement starting at line 20
+python-dotenv could not parse statement starting at line 21
+[13:45:57] Scan summary:
+[13:45:57] 14/14 checks PASSED: 
+[13:45:57]     dim_salaries_sportdatasolution in my_postgres
+[13:45:57]       row_count > 0 [PASSED]
+[13:45:57]       Negative distances [PASSED]
+[13:45:57]       Hire date in the future [PASSED]
+[13:45:57]       Schema Check [PASSED]
+[13:45:57]       missing_count(id_salarie) = 0 [PASSED]
+[13:45:57]     fact_activites_sport_salaries in my_postgres
+[13:45:57]       row_count > 0 [PASSED]
+[13:45:57]       Negative distances [PASSED]
+[13:45:57]       Activity start date in the future [PASSED]
+[13:45:57]       Schema Check [PASSED]
+[13:45:57]       missing_count(id_activite) = 0 [PASSED]
+[13:45:57]       missing_count(id_salarie) = 0 [PASSED]
+[13:45:57]     dim_salaries_data_confidentiel in my_postgres
+[13:45:57]       row_count > 0 [PASSED]
+[13:45:57]       Negative salaries [PASSED]
+[13:45:57]       Schema Check [PASSED]
+[13:45:57] All is good. No failures. No warnings. No errors.
+
+========== ERREURS ==========
+
+STATUT FINAL : SUCCES

@@ -1,0 +1,117 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 23:06:46.166963
+Code retour : 3
+
+========== RESULTATS DU SCAN ==========
+[22:06:45] Soda Core 3.5.6
+[22:06:45] Reading configuration file "configuration.yml"
+[22:06:45] Reading SodaCL file "checks.yml"
+[22:06:45] YAML syntax error
+  | while parsing a block mapping
+  |   in "<unicode string>", line 3, column 1:
+  |     checks for dim_salaries_sportdat ... 
+  |     ^ (line: 3)
+  | expected <block end>, but found '<block sequence start>'
+  |   in "<unicode string>", line 17, column 2:
+  |      - invalid_percent(date_embauche) ... 
+  |      ^ (line: 17)
+  | Stacktrace:
+  | Traceback (most recent call last):
+  |   File "/usr/local/lib/python3.11/site-packages/soda/common/parser.py", line 67, in _parse_yaml_str
+  |     file_dict = yaml.load(yaml_str)
+  |                 ^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/main.py", line 426, in load
+  |     return constructor.get_single_data()
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/constructor.py", line 112, in get_single_data
+  |     node = self.composer.get_single_node()
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 70, in get_single_node
+  |     document = self.compose_document()
+  |                ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 92, in compose_document
+  |     node = self.compose_node(None, None)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 128, in compose_node
+  |     node = self.compose_mapping_node(anchor)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 202, in compose_mapping_node
+  |     while not self.parser.check_event(MappingEndEvent):
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/parser.py", line 139, in check_event
+  |     self.current_event = self.state()
+  |                          ^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/parser.py", line 603, in parse_block_mapping_key
+  |     raise ParserError(
+  | ruamel.yaml.parser.ParserError: while parsing a block mapping
+  |   in "<unicode string>", line 3, column 1:
+  |     checks for dim_salaries_sportdat ... 
+  |     ^ (line: 3)
+  | expected <block end>, but found '<block sequence start>'
+  |   in "<unicode string>", line 17, column 2:
+  |      - invalid_percent(date_embauche) ... 
+  |      ^ (line: 17)
+
+  +-> line=3,col=1 in checks.yml
+[22:06:45] Scan execution starts
+[22:06:45] Scan summary:
+[22:06:45] No valid checks found, 0 checks evaluated.
+[22:06:45] 1 errors.
+[22:06:45] Oops! 1 error. 0 failures. 0 warnings. 0 pass.
+ERRORS:
+[22:06:45] YAML syntax error
+  | while parsing a block mapping
+  |   in "<unicode string>", line 3, column 1:
+  |     checks for dim_salaries_sportdat ... 
+  |     ^ (line: 3)
+  | expected <block end>, but found '<block sequence start>'
+  |   in "<unicode string>", line 17, column 2:
+  |      - invalid_percent(date_embauche) ... 
+  |      ^ (line: 17)
+  | Stacktrace:
+  | Traceback (most recent call last):
+  |   File "/usr/local/lib/python3.11/site-packages/soda/common/parser.py", line 67, in _parse_yaml_str
+  |     file_dict = yaml.load(yaml_str)
+  |                 ^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/main.py", line 426, in load
+  |     return constructor.get_single_data()
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/constructor.py", line 112, in get_single_data
+  |     node = self.composer.get_single_node()
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 70, in get_single_node
+  |     document = self.compose_document()
+  |                ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 92, in compose_document
+  |     node = self.compose_node(None, None)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 128, in compose_node
+  |     node = self.compose_mapping_node(anchor)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/composer.py", line 202, in compose_mapping_node
+  |     while not self.parser.check_event(MappingEndEvent):
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/parser.py", line 139, in check_event
+  |     self.current_event = self.state()
+  |                          ^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.11/site-packages/ruamel/yaml/parser.py", line 603, in parse_block_mapping_key
+  |     raise ParserError(
+  | ruamel.yaml.parser.ParserError: while parsing a block mapping
+  |   in "<unicode string>", line 3, column 1:
+  |     checks for dim_salaries_sportdat ... 
+  |     ^ (line: 3)
+  | expected <block end>, but found '<block sequence start>'
+  |   in "<unicode string>", line 17, column 2:
+  |      - invalid_percent(date_embauche) ... 
+  |      ^ (line: 17)
+
+  +-> line=3,col=1 in checks.yml
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-dcea4d553ad1 Creating 
+ Container soda_core_projet-soda-run-dcea4d553ad1 Created 
+
+
+STATUT FINAL : ECHEC

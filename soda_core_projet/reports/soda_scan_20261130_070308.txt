@@ -1,0 +1,100 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-30 07:03:11.304802
+Code retour : 0
+
+========== RESULTATS DU SCAN ==========
+[06:03:10] Soda Core 3.5.6
+[06:03:10] Reading configuration file "configuration.yml"
+[06:03:10] Reading SodaCL file "checks.yml"
+[06:03:10] Scan execution starts
+[06:03:10] Postgres connection properties: host="host.docker.internal", port="5435", database="database_dss", user="postgres", options="-c search_path=analytics", connection_timeout="None"
+[06:03:10] Query 1.my_postgres.dim_salaries_sportdatasolution.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN date_embauche > CURRENT_DATE THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+[06:03:10] Query 3.my_postgres.fact_activites_sport_salaries.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN date_debut > CURRENT_DATE THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+[06:03:10] Query 5.my_postgres.dim_salaries_data_confidentiel.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN salaire_brut < 0 THEN 1 END) 
+FROM analytics.dim_salaries_data_confidentiel
+[06:03:10] Query 2.my_postgres.dim_salaries_sportdatasolution.schema[dim_salaries_sportdatasolution]:
+SELECT column_name, data_type, is_nullable 
+FROM information_schema.columns 
+WHERE lower(table_name) = 'dim_salaries_sportdatasolution' 
+  AND lower(table_catalog) = 'database_dss' 
+  AND lower(table_schema) = 'analytics'
+ORDER BY ORDINAL_POSITION
+[06:03:10] Query 4.my_postgres.fact_activites_sport_salaries.schema[fact_activites_sport_salaries]:
+SELECT column_name, data_type, is_nullable 
+FROM information_schema.columns 
+WHERE lower(table_name) = 'fact_activites_sport_salaries' 
+  AND lower(table_catalog) = 'database_dss' 
+  AND lower(table_schema) = 'analytics'
+ORDER BY ORDINAL_POSITION
+[06:03:10] Query 6.my_postgres.dim_salaries_data_confidentiel.schema[dim_salaries_data_confidentiel]:
+SELECT column_name, data_type, is_nullable 
+FROM information_schema.columns 
+WHERE lower(table_name) = 'dim_salaries_data_confidentiel' 
+  AND lower(table_catalog) = 'database_dss' 
+  AND lower(table_schema) = 'analytics'
+ORDER BY ORDINAL_POSITION
+[06:03:10] Scan summary:
+[06:03:10] 6/6 queries OK
+[06:03:10]   1.my_postgres.dim_salaries_sportdatasolution.aggregation[0] [OK] 0:00:00.013488
+[06:03:10]   3.my_postgres.fact_activites_sport_salaries.aggregation[0] [OK] 0:00:00.012640
+[06:03:10]   5.my_postgres.dim_salaries_data_confidentiel.aggregation[0] [OK] 0:00:00.005613
+[06:03:10]   2.my_postgres.dim_salaries_sportdatasolution.schema[dim_salaries_sportdatasolution] [OK] 0:00:00.032997
+[06:03:10]   4.my_postgres.fact_activites_sport_salaries.schema[fact_activites_sport_salaries] [OK] 0:00:00.003589
+[06:03:10]   6.my_postgres.dim_salaries_data_confidentiel.schema[dim_salaries_data_confidentiel] [OK] 0:00:00.003102
+[06:03:10] 14/14 checks PASSED: 
+[06:03:10]     dim_salaries_sportdatasolution in my_postgres
+[06:03:10]       row_count > 0 [checks.yml] [PASSED]
+[06:03:10]         check_value: 161
+[06:03:10]       Negative distances [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]       Hire date in the future [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]       Schema Check [checks.yml] [PASSED]
+[06:03:10]         schema_measured = [id_salarie text, nom text, prenom text, business_unit text, date_embauche date, contrat text, nb_conges_payes integer, moyen_deplacement text, distance_meters numeric, duration_seconds integer, sport_declare text]
+[06:03:10]       missing_count(id_salarie) = 0 [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]     fact_activites_sport_salaries in my_postgres
+[06:03:10]       row_count > 0 [checks.yml] [PASSED]
+[06:03:10]         check_value: 747
+[06:03:10]       Negative distances [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]       Activity start date in the future [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]       Schema Check [checks.yml] [PASSED]
+[06:03:10]         schema_measured = [id_activite text, id_salarie text, id_athlete text, sport_declare text, sport_type text, sport_info_dans_strava text, distance_parcourue numeric, date_debut date, date_et_heure_debut timestamp without time zone, temps_ecoule_secondes integer, commentaire_sportif text]
+[06:03:10]       missing_count(id_activite) = 0 [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]       missing_count(id_salarie) = 0 [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]     dim_salaries_data_confidentiel in my_postgres
+[06:03:10]       row_count > 0 [checks.yml] [PASSED]
+[06:03:10]         check_value: 161
+[06:03:10]       Negative salaries [checks.yml] [PASSED]
+[06:03:10]         check_value: 0
+[06:03:10]       Schema Check [checks.yml] [PASSED]
+[06:03:10]         schema_measured = [id_salarie text, date_naissance date, salaire_brut numeric, adresse_domicile text, latitude numeric, longitude numeric, latitude_travail numeric, longitude_travail numeric]
+[06:03:10] All is good. No failures. No warnings. No errors.
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-b2ccf86178e1 Creating 
+ Container soda_core_projet-soda-run-b2ccf86178e1 Created 
+
+STATUT FINAL : SUCCES

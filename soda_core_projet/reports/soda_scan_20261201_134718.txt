@@ -1,0 +1,100 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-12-01 13:47:19.875122
+Code retour : 0
+
+========== RESULTATS DU SCAN ==========
+[13:47:19] Soda Core 3.5.6
+python-dotenv could not parse statement starting at line 20
+python-dotenv could not parse statement starting at line 21
+[13:47:19] Reading configuration file "C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\configuration.yml"
+[13:47:19] Reading SodaCL file "C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml"
+[13:47:19] Scan execution starts
+[13:47:19] Postgres connection properties: host="host.docker.internal", port="5435", database="database_dss", user="postgres", options="-c search_path=analytics", connection_timeout="None"
+[13:47:19] Query 1.my_postgres.dim_salaries_sportdatasolution.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN date_embauche > CURRENT_DATE THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+[13:47:19] Query 3.my_postgres.fact_activites_sport_salaries.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN date_debut > CURRENT_DATE THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+[13:47:19] Query 5.my_postgres.dim_salaries_data_confidentiel.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN salaire_brut < 0 THEN 1 END) 
+FROM analytics.dim_salaries_data_confidentiel
+[13:47:19] Query 2.my_postgres.dim_salaries_sportdatasolution.schema[dim_salaries_sportdatasolution]:
+SELECT column_name, data_type, is_nullable 
+FROM information_schema.columns 
+WHERE lower(table_name) = 'dim_salaries_sportdatasolution' 
+  AND lower(table_catalog) = 'database_dss' 
+  AND lower(table_schema) = 'analytics'
+ORDER BY ORDINAL_POSITION
+[13:47:19] Query 4.my_postgres.fact_activites_sport_salaries.schema[fact_activites_sport_salaries]:
+SELECT column_name, data_type, is_nullable 
+FROM information_schema.columns 
+WHERE lower(table_name) = 'fact_activites_sport_salaries' 
+  AND lower(table_catalog) = 'database_dss' 
+  AND lower(table_schema) = 'analytics'
+ORDER BY ORDINAL_POSITION
+[13:47:19] Query 6.my_postgres.dim_salaries_data_confidentiel.schema[dim_salaries_data_confidentiel]:
+SELECT column_name, data_type, is_nullable 
+FROM information_schema.columns 
+WHERE lower(table_name) = 'dim_salaries_data_confidentiel' 
+  AND lower(table_catalog) = 'database_dss' 
+  AND lower(table_schema) = 'analytics'
+ORDER BY ORDINAL_POSITION
+[13:47:19] Scan summary:
+[13:47:19] 6/6 queries OK
+[13:47:19]   1.my_postgres.dim_salaries_sportdatasolution.aggregation[0] [OK] 0:00:00.005693
+[13:47:19]   3.my_postgres.fact_activites_sport_salaries.aggregation[0] [OK] 0:00:00.003715
+[13:47:19]   5.my_postgres.dim_salaries_data_confidentiel.aggregation[0] [OK] 0:00:00.003748
+[13:47:19]   2.my_postgres.dim_salaries_sportdatasolution.schema[dim_salaries_sportdatasolution] [OK] 0:00:00.029669
+[13:47:19]   4.my_postgres.fact_activites_sport_salaries.schema[fact_activites_sport_salaries] [OK] 0:00:00.007647
+[13:47:19]   6.my_postgres.dim_salaries_data_confidentiel.schema[dim_salaries_data_confidentiel] [OK] 0:00:00.004873
+[13:47:19] 14/14 checks PASSED: 
+[13:47:19]     dim_salaries_sportdatasolution in my_postgres
+[13:47:19]       row_count > 0 [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 161
+[13:47:19]       Negative distances [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]       Hire date in the future [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]       Schema Check [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         schema_measured = [id_salarie text, nom text, prenom text, business_unit text, date_embauche date, contrat text, nb_conges_payes integer, moyen_deplacement text, distance_meters numeric, duration_seconds integer, sport_declare text]
+[13:47:19]       missing_count(id_salarie) = 0 [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]     fact_activites_sport_salaries in my_postgres
+[13:47:19]       row_count > 0 [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 747
+[13:47:19]       Negative distances [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]       Activity start date in the future [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]       Schema Check [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         schema_measured = [id_activite text, id_salarie text, id_athlete text, sport_declare text, sport_type text, sport_info_dans_strava text, distance_parcourue numeric, date_debut date, date_et_heure_debut timestamp without time zone, temps_ecoule_secondes integer, commentaire_sportif text]
+[13:47:19]       missing_count(id_activite) = 0 [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]       missing_count(id_salarie) = 0 [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]     dim_salaries_data_confidentiel in my_postgres
+[13:47:19]       row_count > 0 [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 161
+[13:47:19]       Negative salaries [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         check_value: 0
+[13:47:19]       Schema Check [C:\Users\sebas\Documents\cours_openclassrooms\data_engineer\projet_12\soda_core_projet\checks.yml] [PASSED]
+[13:47:19]         schema_measured = [id_salarie text, date_naissance date, salaire_brut numeric, adresse_domicile text, latitude numeric, longitude numeric, latitude_travail numeric, longitude_travail numeric]
+[13:47:19] All is good. No failures. No warnings. No errors.
+
+========== ERREURS ==========
+
+STATUT FINAL : SUCCES

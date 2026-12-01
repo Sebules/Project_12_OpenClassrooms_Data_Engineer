@@ -1,0 +1,12 @@
+# https://kestra.io/docs/how-to-guides/monitoring
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'kestra'
+    metrics_path: '/prometheus'
+    static_configs:
+      # Remplacez par l'IP de votre serveur Kestra (ou 'host.docker.internal' en local sur Docker) et le bon port
+      - targets: ['kestra:8081']

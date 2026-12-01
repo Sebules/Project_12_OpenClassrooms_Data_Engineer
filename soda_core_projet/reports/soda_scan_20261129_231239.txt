@@ -1,0 +1,86 @@
+====================================
+       RAPPORT SODA CORE
+====================================
+Date : 2026-11-29 23:12:42.163436
+Code retour : 3
+
+========== RESULTATS DU SCAN ==========
+[22:12:41] Soda Core 3.5.6
+[22:12:41] Reading configuration file "configuration.yml"
+[22:12:41] Reading SodaCL file "checks.yml"
+[22:12:41] Scan execution starts
+[22:12:41] Postgres connection properties: host="host.docker.internal", port="5435", database="database_dss", user="postgres", options="-c search_path=analytics", connection_timeout="None"
+[22:12:41] Format date is not supported.
+  +-> line=18,col=7 in checks.yml
+[22:12:41] Counting invalid without valid or invalid specification does not make sense. ("invalid_percent(date_embauche) < 1%" @ line=17,col=5 in checks.yml)
+[22:12:41] Format date is not supported.
+  +-> line=36,col=7 in checks.yml
+[22:12:41] Counting invalid without valid or invalid specification does not make sense. ("invalid_percent(date_debut) < 1%" @ line=35,col=5 in checks.yml)
+[22:12:41] Format timestamp is not supported.
+  +-> line=38,col=7 in checks.yml
+[22:12:41] Counting invalid without valid or invalid specification does not make sense. ("invalid_percent(date_et_heure_debut) < 1%" @ line=37,col=5 in checks.yml)
+[22:12:41] Query 1.my_postgres.dim_salaries_sportdatasolution.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_meters < 0 THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN FALSE THEN 1 END) 
+FROM analytics.dim_salaries_sportdatasolution
+[22:12:41] Query 2.my_postgres.fact_activites_sport_salaries.aggregation[0]:
+SELECT 
+  COUNT(*),
+  COUNT(CASE WHEN distance_parcourue < 0 THEN 1 END),
+  COUNT(CASE WHEN id_activite IS NULL THEN 1 END),
+  COUNT(CASE WHEN id_salarie IS NULL THEN 1 END),
+  COUNT(CASE WHEN FALSE THEN 1 END),
+  COUNT(CASE WHEN FALSE THEN 1 END) 
+FROM analytics.fact_activites_sport_salaries
+[22:12:41] Scan summary:
+[22:12:41] 2/2 queries OK
+[22:12:41]   1.my_postgres.dim_salaries_sportdatasolution.aggregation[0] [OK] 0:00:00.024223
+[22:12:41]   2.my_postgres.fact_activites_sport_salaries.aggregation[0] [OK] 0:00:00.020985
+[22:12:41] 10/10 checks PASSED: 
+[22:12:41]     dim_salaries_sportdatasolution in my_postgres
+[22:12:41]       row_count > 0 [checks.yml] [PASSED]
+[22:12:41]         check_value: 161
+[22:12:41]       Negative distances [checks.yml] [PASSED]
+[22:12:41]         check_value: 0
+[22:12:41]       missing_count(id_salarie) = 0 [checks.yml] [PASSED]
+[22:12:41]         check_value: 0
+[22:12:41]       invalid_percent(date_embauche) < 1% [checks.yml] [PASSED]
+[22:12:41]         check_value: 0.0
+[22:12:41]         row_count: 161
+[22:12:41]         invalid_count: 0
+[22:12:41]     fact_activites_sport_salaries in my_postgres
+[22:12:41]       row_count > 0 [checks.yml] [PASSED]
+[22:12:41]         check_value: 747
+[22:12:41]       Negative distances [checks.yml] [PASSED]
+[22:12:41]         check_value: 0
+[22:12:41]       missing_count(id_activite) = 0 [checks.yml] [PASSED]
+[22:12:41]         check_value: 0
+[22:12:41]       missing_count(id_salarie) = 0 [checks.yml] [PASSED]
+[22:12:41]         check_value: 0
+[22:12:41]       invalid_percent(date_debut) < 1% [checks.yml] [PASSED]
+[22:12:41]         check_value: 0.0
+[22:12:41]         row_count: 747
+[22:12:41]         invalid_count: 0
+[22:12:41]       invalid_percent(date_et_heure_debut) < 1% [checks.yml] [PASSED]
+[22:12:41]         check_value: 0.0
+[22:12:41]         row_count: 747
+[22:12:41]         invalid_count: 0
+[22:12:41] 3 errors.
+[22:12:41] Oops! 3 errors. 0 failures. 0 warnings. 10 pass.
+ERRORS:
+[22:12:41] Format date is not supported.
+  +-> line=18,col=7 in checks.yml
+[22:12:41] Format date is not supported.
+  +-> line=36,col=7 in checks.yml
+[22:12:41] Format timestamp is not supported.
+  +-> line=38,col=7 in checks.yml
+
+========== ERREURS ==========
+ Container soda_core_projet-soda-run-b3492ac93b8c Creating 
+ Container soda_core_projet-soda-run-b3492ac93b8c Created 
+
+
+STATUT FINAL : ECHEC
