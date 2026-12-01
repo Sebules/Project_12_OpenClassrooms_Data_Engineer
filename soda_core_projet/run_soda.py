@@ -2,9 +2,14 @@
 import subprocess
 from pathlib import Path
 from datetime import datetime
+import os
 
 # Répertoire du projet
 PROJECT_DIR = Path(__file__).resolve().parent
+
+DATA_SOURCE = os.getenv("SODA_DATA_SOURCE", "my_postgres")
+CONFIG_FILE = PROJECT_DIR / os.getenv("SODA_CONFIG", "configuration.yml")
+CHECKS_FILE = PROJECT_DIR / os.getenv("SODA_CHECKS", "checks.yml")
 
 # Fichier de sortie
 REPORT_DIR = PROJECT_DIR / "reports"
@@ -14,11 +19,23 @@ REPORT_DIR.mkdir(exist_ok=True)
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 report_file = REPORT_DIR / f"soda_scan_{timestamp}.txt"
 
-print("Lancement du scan Soda dans Docker Compose...")
+for path in (CONFIG_FILE, CHECKS_FILE):
+    if not path.exists():
+        raise FileNotFoundError(f"Fichier Soda introuvable : {path}")
+
+command = [
+    "soda", "scan",
+    "-d", DATA_SOURCE,
+    "-c", str(CONFIG_FILE),
+    str(CHECKS_FILE),
+    "-V",
+]
+print("Lancement du scan Soda...")
+print("Commande :", " ".join(command))
 
 # Exécution de Soda
 result = subprocess.run(
-    ["docker", "compose", "run", "--rm", "soda"],
+    command,
     cwd=PROJECT_DIR,
     capture_output=True,
     text=True,

@@ -1,12 +1,67 @@
-checks for stg_donnees_rh_non_confidentiel:
+# https://dataos.info/resources/stacks/soda/#soda-quality-check-references
+
+checks for dim_salaries_sportdatasolution:
 
   # Vérifier que la table n'est pas vide
   - row_count > 0
 
   # Vérifier l'absence de valeurs NULL
   - missing_count(id_salarie) = 0
-  
+
   # Vérifier les distances négatives
   - failed rows:
       name: Negative distances
       fail condition: distance_meters < 0
+
+  # Règle métier : pas d'embauche dans le futur
+  - failed rows:
+      name: Hire date in the future
+      fail condition: date_embauche > CURRENT_DATE
+
+  # Vérifier que la colonne est bien de type date
+  - schema:
+      fail:
+        when wrong column type:
+          date_embauche: date
+
+
+checks for fact_activites_sport_salaries:
+
+  # Vérifier que la table n'est pas vide
+  - row_count > 0
+
+  # Vérifier l'absence de valeurs NULL
+  - missing_count(id_activite) = 0
+  - missing_count(id_salarie) = 0
+
+  # Vérifier les distances négatives
+  - failed rows:
+      name: Negative distances
+      fail condition: distance_parcourue < 0
+
+  # Règle métier : pas d'activité dans le futur
+  - failed rows:
+      name: Activity start date in the future
+      fail condition: date_debut > CURRENT_DATE
+
+  # Vérifier que la colonne est bien de type date
+  - schema:
+      fail:
+        when wrong column type:
+          date_debut: date
+
+checks for dim_salaries_data_confidentiel:
+
+  # Vérifier que la table n'est pas vide
+  - row_count > 0
+
+    # Vérifier les salaires négatifs
+  - failed rows:
+      name: Negative salaries
+      fail condition: salaire_brut < 0
+
+  # Vérifier que la colonne est bien de type date
+  - schema:
+      fail:
+        when wrong column type:
+          date_naissance: date
