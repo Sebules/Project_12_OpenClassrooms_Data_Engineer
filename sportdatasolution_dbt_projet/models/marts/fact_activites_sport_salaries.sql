@@ -36,3 +36,6 @@ SELECT
     temps_ecoule_secondes,
     commentaire_sportif
 FROM {{ref('int_activites_sport_salaries_unified')}}
+WHERE id_activite IN (SELECT id_activite FROM {{ ref('dim_donnees_strava') }})
+
+-- avec le where la table des faits ne garde que les activités qui existent déjà dans dim_donnees_strava. Une activité arrivée après la construction de la dimension est ignorée pour ce run et sera prise au suivant, ce qui évite la violation de clé étrangère.
