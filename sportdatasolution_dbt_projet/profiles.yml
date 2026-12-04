@@ -1,12 +1,13 @@
 sportdatasolution_dbt_projet:
   outputs:
     dev:
-      dbname: database_dss
-      host: host.docker.internal
-      pass: Seb+postgresql1
-      port: 5435
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      host: "{{ env_var('POSTGRES_HOST') }}"
+      pass: "{{ env_var('POSTGRES_PASSWORD') }}"
+      port: "{{ env_var('POSTGRES_PORT') | as_number }}"
       schema: analytics
       threads: 4
       type: postgres
-      user: postgres
+      user: "{{ env_var('POSTGRES_USER') }}"
+      role: db_admin
   target: dev
