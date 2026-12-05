@@ -1,0 +1,19 @@
+# État du cluster
+docker exec -it redpanda-0 rpk cluster info
+docker exec -it redpanda-0 rpk cluster health
+
+# Topics
+docker exec -it redpanda-0 rpk topic list
+docker exec -it redpanda-0 rpk topic create mon_topic -p 3 -r 3
+docker exec -it redpanda-0 rpk topic describe mon_topic
+docker exec -it redpanda-0 rpk topic delete mon_topic
+
+# Produire et consommer des messages
+docker exec -it redpanda-0 rpk topic produce mon_topic
+docker exec -it redpanda-0 rpk topic consume mon_topic -n 5
+
+# Groupes de consommateurs
+docker exec -it redpanda-0 rpk group list
+docker exec -it redpanda-0 rpk group describe mon_groupe
+
+docker exec -it redpanda-0 rpk topic list -X user=superuser -X pass=<mot_de_passe> -X sasl.mechanism=SCRAM-SHA-256
