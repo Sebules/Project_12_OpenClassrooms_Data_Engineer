@@ -24,7 +24,7 @@
 
 Sport Data Solution est un POC visant à tester la faisabilité d’avantages liés à l’activité sportive des salariés, à identifier les données nécessaires et à estimer l’impact financier. La cible est un pipeline de bout en bout : ingestion RH et sportive, simulation/streaming d’activités de type Strava, stockage, transformations, contrôles, orchestration, notifications et restitution.
 
-Les données RH et sportives sont décrites dans le notebook comme provenant de classeurs Excel récupérés par Kestra. Le générateur Strava est une simulation ; la collecte réelle auprès de Strava n’est pas finalisée dans le notebook. Le périmètre est donc un prototype et non un système de rémunération ou de gestion RH prêt à être mis en production.
+Les données RH et sportives proviennent de classeurs Excel récupérés par Kestra. Le générateur Strava est une simulation. Le périmètre est donc un prototype et non un système de rémunération ou de gestion RH prêt à être mis en production.
 
 <a id="fr-architecture"></a>
 ## 2. Architecture
@@ -70,12 +70,11 @@ Redpanda expose l’API Kafka. Le topic utilisé par les scripts est `import_don
 - **Prometheus et Grafana** : collecte et visualisation des métriques de Kestra.
 - **Power BI** : tableaux de bord et vues d’accès différenciées.
 
-Versions observées dans le notebook : Python 3.12, dbt Core 1.12.7, dbt-postgres 1.11.0 et Soda Core 3.5.6. Les images Docker `latest` sont mentionnées à plusieurs endroits : épinglez les versions avant tout déploiement reproductible.
+Versions : Python 3.12, dbt Core 1.12.7, dbt-postgres 1.11.0 et Soda Core 3.5.6. Les images Docker `latest` sont mentionnées à plusieurs endroits : épinglez les versions avant tout déploiement reproductible.
 
 <a id="fr-arborescence"></a>
 ## 4. Arborescence commentée
 
-Arborescence synthétisée d’après le notebook ; elle peut différer du dépôt réel. Les répertoires vides/générés ne sont pas tous représentés.
 
 ```text
 projet_12/
@@ -108,7 +107,6 @@ projet_12/
         └── marts/                 # dimensions et table de faits pour Power BI
 ```
 
-Le notebook liste aussi des répertoires dbt `analyses`, `macros`, `snapshots`, `tests`, `logs` et `target`. `target`, les journaux et rapports sont des sorties générées. Le dossier `postgres_data` est un volume persistant et ne doit pas être traité comme du code source.
 
 <a id="fr-prerequis"></a>
 ## 5. Prérequis et configuration
@@ -124,7 +122,7 @@ Le notebook liste aussi des répertoires dbt `analyses`, `macros`, `snapshots`, 
 
 ### Variables d’environnement
 
-Configurer les noms ci-dessous dans `.env` ou dans le KV Store de Kestra, selon le processus. **Aucune valeur ne doit être copiée depuis le notebook ni commitée.** Les noms peuvent varier entre les processus : les alias de base de données réellement utilisés sont indiqués ensemble.
+Configurer les noms ci-dessous dans `.env` ou dans le KV Store de Kestra, selon le processus. 
 
 | Nom | Utilisation |
 |---|---|
@@ -165,7 +163,7 @@ Les noms des répertoires de Compose ci-dessous viennent de l’arborescence doc
    ```
 3. **Démarrer Redpanda et créer le topic.** Lancer la Compose fournie dans `redpanda-quickstart/docker-compose/`, vérifier que les listeners/brokers sont joignables depuis les scripts et depuis Kestra, configurer l’authentification, puis créer le topic `import_donnees_strava` avec les outils Redpanda/Kafka. Les scripts contiennent un défaut local pour les brokers, à remplacer dans les environnements non locaux.
 4. **Démarrer Ollama.** Lancer le Compose dans `ollama_docker_compose/`, s’assurer que le serveur est sur un réseau accessible au consumer et à Kestra, puis vérifier que le modèle `qwen2.5:3b` est téléchargé. Configurer `OLLAMA_HOST` pour le nom DNS/port du conteneur depuis les tâches.
-5. **Configurer Kestra.** Démarrer `kestra_docker_compose/` sur un réseau Docker joignant les services nécessaires. Configurer son stockage/référentiel et ses identifiants de façon sécurisée, puis importer les flows documentés. Vérifier les chemins `namespaceFiles`, l’image `requirements_projet_12:1.0` (à construire si elle est encore utilisée) et les variables KV avant exécution.
+5. **Configurer Kestra.** Démarrer `kestra_docker_compose/` sur un réseau Docker joignant les services nécessaires. Configurer son stockage/référentiel et ses identifiants de façon sécurisée, puis importer les flows documentés. Vérifier les chemins `namespaceFiles`, l’image `requirements_projet_12:1.0` (à construire avec `docker build -t requirements_projet_12:1.0 .` à partir du Dockerfile) et les variables KV avant exécution.
 6. **Installer/configurer dbt.** Dans le venv, installer les dépendances dbt nécessaires (`dbt-core`, `dbt-postgres`) si elles ne figurent pas dans `requirements.txt`. Vérifier que `profiles.yml` lit les variables d’environnement et pointe vers PostgreSQL/schema `analytics`. Puis :
    ```bash
    dbt debug --project-dir sportdatasolution_dbt_projet --profiles-dir sportdatasolution_dbt_projet
@@ -178,10 +176,9 @@ Les noms des répertoires de Compose ci-dessous viennent de l’arborescence doc
    ```
    Le script produit un rapport horodaté dans `soda_core_projet/reports/` et retourne une erreur si le scan échoue.
 8. **Tester ingestion et streaming.** Démarrer le flow d’ingestion RH/sportive, le flow de distance domicile-travail, puis le générateur en mode simulation. Vérifier le topic et les données brutes. Démarrer le consumer de transfert vers PostgreSQL et le consumer de notification, après ingestion des correspondances RH et sport Strava. Attention : les consumers sont des processus continus, décrits en flows distincts.
-9. **Exécuter le pipeline global.** Lancer `flow_pipeline_global` et inspecter les exécutions/tâches. Le notebook décrit notamment l’ingestion planifiée quotidiennement à 05:00 et dbt à 06:00 ; ces horaires sont à vérifier dans les flows réellement importés.
+9. **Exécuter le pipeline global.** Lancer `flow_pipeline_global` et inspecter les exécutions/tâches. Ingestion planifiée quotidiennement à 05:00 et dbt à 06:00 ; ces horaires sont à vérifier dans les flows réellement importés.
 10. **Démarrer le monitoring et la restitution.** Connecter Prometheus au endpoint métrique Kestra (`/prometheus`, cible configurée dans `prometheus.yml`), puis ajouter Prometheus comme source Grafana. Connecter Power BI à PostgreSQL avec le profil d’accès correspondant.
 
-Les fichiers de données sources sont identifiés dans le notebook par leurs noms de tables et leur origine HTTP, mais ne sont pas fournis avec le notebook téléversé. Les URL, chemins internes, ports, réseau Docker et dépendances doivent être validés dans le dépôt avant lancement.
 
 <a id="fr-flux"></a>
 ## 7. Flux de données
@@ -193,7 +190,7 @@ Les fichiers de données sources sont identifiés dans le notebook par leurs nom
 5. **Transformations et contrôles** : dbt transforme `raw` en vues de staging, modèle intermédiaire et marts dans `analytics`. Le flow dbt déclenche Soda après la construction.
 6. **Consommation** : Power BI interroge les marts PostgreSQL. Kestra alimente l’historique des exécutions ; Prometheus/Grafana servent au suivi technique.
 
-**Simulation — détails utiles :** dans le code, `DEV=TRUE` active le chemin synthétique. La branche documentée génère d’abord un historique de 10 000 activités sur 365 jours, puis boucle à raison de 100 activités par jour. Une description narrative du notebook mentionne ailleurs un volume de 100 activités en mode développement et une période de dates différente : ces deux indications ne concordent pas totalement. Les valeurs de distance/durée sont des générateurs de démonstration et ne sont pas des critères validés par Strava ou les règles d’éligibilité. Si `DEV` n’est pas `TRUE`, le notebook indique que la récupération via l’API Strava reste à implémenter.
+**Simulation — détails utiles :** dans le code, `DEV=TRUE` active le chemin synthétique. La branche documentée génère d’abord un historique de 10 000 activités sur 365 jours, puis boucle à raison de 100 activités par jour. Les valeurs de distance/durée sont des générateurs de démonstration. Si `DEV` n’est pas `TRUE`, la récupération via l’API Strava reste à implémenter.
 
 <a id="fr-dbt"></a>
 ## 8. Modèle dbt
@@ -202,10 +199,10 @@ Les sources déclarées incluent `raw.donnees_strava_raw`, `raw.hr_data`, `raw.s
 
 - **Seeds CSV** : `sport_types_strava.csv` (correspondance libellé interne/type Strava et seuils), `id_salarie_id_strava.csv`, `business_units.csv`, `contract_types.csv` et `calendar.csv`.
 - **Staging** : vues nettoyant/castant les champs des activités, séparant RH confidentiel/non confidentiel, normalisant la relation salarié–Strava et préparant le référentiel des sports.
-- **Intermediate** : `int_activites_sport_salaries_unified` rapproche activités, salarié, identifiant Strava, sport déclaré et type Strava. Le notebook montre une jointure sur le sport déclaré et une sélection des événements compatibles.
+- **Intermediate** : `int_activites_sport_salaries_unified` rapproche activités, salarié, identifiant Strava, sport déclaré et type Strava. Jointure sur le sport déclaré et sélection des événements compatibles.
 - **Marts** : dimensions `dim_business_units`, `dim_calendar`, `dim_contracts`, `dim_donnees_strava`, `dim_id_strava`, `dim_salaries_data_confidentiel`, `dim_salaries_sportdatasolution`, `dim_sports` et la table de faits `fact_activites_sport_salaries`.
 
-Le schéma de données prévoit des contrats de modèle dbt, clés primaires/étrangères, tests `unique`, `not_null` et relations. Plusieurs tables créent aussi des index dans les post-hooks. Les données sensibles — salaire, date de naissance, adresse et coordonnées — sont isolées dans `dim_salaries_data_confidentiel`. Le notebook documente l’usage de `dbt build` pour permettre une reconstruction après mise à jour des sources, seeds ou paramètres.
+Le schéma de données prévoit des contrats de modèle dbt, clés primaires/étrangères, tests `unique`, `not_null` et relations. Plusieurs tables créent aussi des index dans les post-hooks. Les données sensibles — salaire, date de naissance, adresse et coordonnées — sont isolées dans `dim_salaries_data_confidentiel`. L'usage de `dbt build` pour permettre une reconstruction après mise à jour des sources, seeds ou paramètres.
 
 <a id="fr-metier"></a>
 ## 9. Règles métier documentées
@@ -239,27 +236,20 @@ Soda Core v3 contrôle notamment :
 - types de colonnes attendus (dates notamment) ;
 - salaires non négatifs.
 
-dbt complète ces checks par les contrats de schéma, tests d’unicité, non-nullité, clés et relations entre dimensions/faits. Le notebook rapporte un scan d’exemple réussi : **14/14 checks passed** à la date présente dans l’extrait. C’est un résultat historique fourni par le notebook, pas une validation de la présente exécution ni une garantie sur d’autres données. Les seuils exacts de toutes les activités sportives doivent rester paramétrés et documentés dans les seeds.
+dbt complète ces checks par les contrats de schéma, tests d’unicité, non-nullité, clés et relations entre dimensions/faits. 
 
 <a id="fr-securite"></a>
 ## 11. Sécurité et données personnelles
 
 Les données traitées peuvent inclure identité, adresse de domicile, coordonnées géographiques, date de naissance, salaire, informations de déplacement et activités sportives. Elles sont potentiellement sensibles dans le contexte RH et doivent être limitées au strict besoin métier.
 
-Le notebook propose des rôles PostgreSQL distincts : `db_admin`, `db_lecteur`, `db_lecteur_restreint` et comptes de connexion liés aux profils Power BI. Le profil restreint ne doit pas obtenir `SELECT` sur `dim_salaries_data_confidentiel`; le profil complet y a accès selon l’autorisation configurée. Les grants dbt sont réappliqués lors des builds ; contrôler les privilèges après chaque changement de modèles.
+Les rôles PostgreSQL distincts : `db_admin`, `db_lecteur`, `db_lecteur_restreint` et comptes de connexion liés aux profils Power BI. Le profil restreint ne doit pas obtenir `SELECT` sur `dim_salaries_data_confidentiel`; le profil complet y a accès selon l’autorisation configurée. Les grants dbt sont réappliqués lors des builds ; contrôler les privilèges après chaque changement de modèles.
 
-Mesures indispensables avant usage réel :
-
-- ne jamais committer `.env`, tokens, mots de passe, fichiers d’identifiants, dumps ou données RH ; stocker les secrets dans un gestionnaire adéquat/KV Kestra et appliquer rotation et moindre privilège ;
-- remplacer les valeurs de démonstration et désactiver toute authentification de développement ; le notebook expose des exemples d’identifiants faibles et décrit un transport Redpanda `SASL_PLAINTEXT` sans TLS : ne pas réutiliser ces réglages en production, activer TLS/SASL_SSL, ACL et réseaux cloisonnés ;
-- remplacer les images `latest`, sécuriser les ports/interfaces et éviter l’accès non authentifié aux ports de gestion/Prometheus ; ne pas monter le socket Docker ou exécuter Kestra en root en production sans analyse de risque ;
-- séparer les données identifiantes/confidentielles des marts analytiques, restreindre les coordonnées et salaires, auditer les accès, réduire la rétention, minimiser les données envoyées à un LLM ou à Slack ;
-- vérifier la base légale, la transparence auprès des salariés, la durée de conservation, les droits d’accès/rectification/effacement et l’évaluation de la nécessité d’une AIPD avec le DPO/conseil compétent. Le notebook n’établit pas la conformité RGPD ; ces recommandations ne sont pas un avis juridique.
 
 <a id="fr-monitoring"></a>
 ## 12. Orchestration et monitoring
 
-Kestra organise des flows pour l’ingestion RH, le calcul des distances, la génération Strava, le transfert vers PostgreSQL, les notifications Slack, dbt, Soda, le pipeline global et les alertes. Un flow de monitoring écoute les échecs et envoie une alerte Slack via webhook. Le notebook décrit l’ingestion quotidienne à 05:00 et un flow dbt quotidien à 06:00 ; confirmer les expressions de planification effectives dans Kestra.
+Kestra organise des flows pour l’ingestion RH, le calcul des distances, la génération Strava, le transfert vers PostgreSQL, les notifications Slack, dbt, Soda, le pipeline global et les alertes. Un flow de monitoring écoute les échecs et envoie une alerte Slack via webhook. Ingestion quotidienne à 05:00 et flow dbt quotidien à 06:00 ; confirmer les expressions de planification effectives dans Kestra.
 
 Prometheus est configuré pour scraper le endpoint `/prometheus` de Kestra avec un intervalle d’exemple de 15 secondes. Grafana est connecté à Prometheus pour visualiser les métriques. La Console Redpanda peut servir au diagnostic des topics/consommateurs ; ce README ne prétend pas qu’un tableau de bord Redpanda complet est provisionné. Compléter avec alertes sur retard/absence de messages, échecs des tâches, erreurs Soda, capacité disque, santé PostgreSQL et disponibilité Ollama/Slack.
 
@@ -298,7 +288,6 @@ L’impact financier est estimé via la somme des primes calculées et peut êtr
 
 Sport Data Solution is a proof of concept (POC) to assess the feasibility of employee sports-related benefits, identify the data needed, and estimate their financial impact. The target is an end-to-end pipeline: HR and sports data ingestion, Strava-like activity simulation/streaming, storage, transformations, checks, orchestration, notifications, and reporting.
 
-The notebook describes HR and sports data as Excel workbooks fetched by Kestra. The Strava generator is a simulation; real collection from Strava is not completed in the notebook. This is therefore a prototype, not a production-ready HR or payroll system.
 
 <a id="en-architecture"></a>
 ## 2. Architecture
@@ -344,12 +333,11 @@ Redpanda exposes the Kafka API. The scripts use topic `import_donnees_strava`; t
 - **Prometheus and Grafana**: collection and visualisation of Kestra metrics.
 - **Power BI**: dashboards and differentiated access views.
 
-Versions observed in the notebook: Python 3.12, dbt Core 1.12.7, dbt-postgres 1.11.0, and Soda Core 3.5.6. Docker images tagged `latest` are mentioned in several places; pin versions before attempting reproducible deployment.
+Versions: Python 3.12, dbt Core 1.12.7, dbt-postgres 1.11.0, and Soda Core 3.5.6. Docker images tagged `latest` are mentioned in several places; pin versions before attempting reproducible deployment.
 
 <a id="en-layout"></a>
 ## 4. Repository layout
 
-Layout summarised from the notebook; it may differ from the actual repository. Empty/generated folders are not all shown.
 
 ```text
 projet_12/
@@ -382,7 +370,6 @@ projet_12/
         └── marts/                 # dimensions and fact table for Power BI
 ```
 
-The notebook also lists dbt folders `analyses`, `macros`, `snapshots`, `tests`, `logs`, and `target`. `target`, logs, and reports are generated outputs. `postgres_data` is a persistent volume, not source code.
 
 <a id="en-prerequisites"></a>
 ## 5. Prerequisites and configuration
@@ -398,7 +385,7 @@ The notebook also lists dbt folders `analyses`, `macros`, `snapshots`, `tests`, 
 
 ### Environment variables
 
-Configure the names below in a local `.env` file or Kestra KV Store as appropriate. **Do not copy or commit any values from the notebook.** Names can differ across processes; database aliases used by the tasks are grouped together.
+Configure the names below in a local `.env` file or Kestra KV Store as appropriate. Names can differ across processes; database aliases used by the tasks are grouped together.
 
 | Name | Purpose |
 |---|---|
@@ -439,7 +426,7 @@ The Compose directory names below come from the documented repository tree. Adap
    ```
 3. **Start Redpanda and create the topic.** Launch the Compose configuration in `redpanda-quickstart/docker-compose/`, ensure listeners/brokers are reachable from scripts and Kestra, configure authentication, then create topic `import_donnees_strava` with Redpanda/Kafka tools. The scripts contain a local broker default; override it outside local development.
 4. **Start Ollama.** Launch the Compose configuration in `ollama_docker_compose/`, ensure the server is on a network accessible to the consumer and Kestra, and check that model `qwen2.5:3b` has been downloaded. Configure `OLLAMA_HOST` with the container DNS name/port as seen from the tasks.
-5. **Configure Kestra.** Start `kestra_docker_compose/` on a Docker network connected to required services. Configure its repository/storage and credentials securely, then import the documented flows. Check `namespaceFiles` paths, the `requirements_projet_12:1.0` image (build it if still referenced), and KV variables before execution.
+5. **Configure Kestra.** Start `kestra_docker_compose/` on a Docker network connected to required services. Configure its repository/storage and credentials securely, then import the documented flows. Check `namespaceFiles` paths, the `requirements_projet_12:1.0` image (build it with `docker build -t requirements_projet_12:1.0 .` through the Dockerfile), and KV variables before execution.
 6. **Install/configure dbt.** In the virtual environment, install required dbt dependencies (`dbt-core`, `dbt-postgres`) if absent from `requirements.txt`. Check that `profiles.yml` reads environment variables and targets PostgreSQL/schema `analytics`. Then run:
    ```bash
    dbt debug --project-dir sportdatasolution_dbt_projet --profiles-dir sportdatasolution_dbt_projet
@@ -452,10 +439,9 @@ The Compose directory names below come from the documented repository tree. Adap
    ```
    The script writes a timestamped report to `soda_core_projet/reports/` and raises an error when the scan fails.
 8. **Test ingestion and streaming.** Run the HR/sports ingestion flow and home-to-work distance flow, then start the generator in simulation mode. Check the topic and raw data. Start the PostgreSQL transfer consumer and notification consumer after HR/Strava mappings are loaded. Note: consumers are continuous processes, documented in separate flows.
-9. **Run the global pipeline.** Start `flow_pipeline_global` and inspect executions/tasks. The notebook describes HR ingestion scheduled daily at 05:00 and dbt daily at 06:00; verify the actual schedules in the imported flows.
+9. **Run the global pipeline.** Start `flow_pipeline_global` and inspect executions/tasks. HR ingestion scheduled daily at 05:00 and dbt daily at 06:00; verify the actual schedules in the imported flows.
 10. **Start monitoring and reporting.** Point Prometheus at Kestra's metrics endpoint (`/prometheus`, as configured in `prometheus.yml`), then add Prometheus as a Grafana data source. Connect Power BI to PostgreSQL using the appropriate access profile.
 
-Source data files are identified in the notebook by table names and HTTP origin, but were not included with the uploaded notebook. Validate URLs, internal paths, ports, Docker networks, and dependencies against the repository before running.
 
 <a id="en-flow"></a>
 ## 7. Data flow
@@ -467,7 +453,7 @@ Source data files are identified in the notebook by table names and HTTP origin,
 5. **Transformations and checks**: dbt transforms `raw` into staging views, an intermediate model, and marts in `analytics`. The dbt flow runs Soda after the build.
 6. **Consumption**: Power BI queries PostgreSQL marts. Kestra holds execution history; Prometheus/Grafana provide technical monitoring.
 
-**Simulation details:** in the code, `DEV=TRUE` enables the synthetic path. The documented branch first generates 10,000 activities across 365 days, then loops at 100 activities per day. Another narrative description in the notebook mentions 100 activities in development mode and a different date range; these statements do not fully agree. Distances/durations are demonstration generator values, not validated Strava values or eligibility rules. If `DEV` is not `TRUE`, the notebook says retrieval from the Strava API remains to be implemented.
+**Simulation details:** in the code, `DEV=TRUE` enables the synthetic path. The documented branch first generates 10,000 activities across 365 days, then loops at 100 activities per day. Distances/durations are demonstration generator values. If `DEV` is not `TRUE`, retrieval from the Strava API remains to be implemented.
 
 <a id="en-dbt"></a>
 ## 8. dbt model
@@ -476,10 +462,10 @@ Declared sources include `raw.donnees_strava_raw`, `raw.hr_data`, `raw.sportive_
 
 - **CSV seeds**: `sport_types_strava.csv` (internal label/Strava type mapping and thresholds), `id_salarie_id_strava.csv`, `business_units.csv`, `contract_types.csv`, and `calendar.csv`.
 - **Staging**: views cast/clean activity fields, separate confidential and non-confidential HR fields, normalise employee–Strava mappings, and prepare the sport reference.
-- **Intermediate**: `int_activites_sport_salaries_unified` maps activities to employee, Strava ID, declared sport, and Strava type. The notebook shows a join on declared sport and selection of compatible events.
+- **Intermediate**: `int_activites_sport_salaries_unified` maps activities to employee, Strava ID, declared sport, and Strava type. Join on declared sport and selection of compatible events.
 - **Marts**: dimensions `dim_business_units`, `dim_calendar`, `dim_contracts`, `dim_donnees_strava`, `dim_id_strava`, `dim_salaries_data_confidentiel`, `dim_salaries_sportdatasolution`, `dim_sports`, and fact table `fact_activites_sport_salaries`.
 
-The data schema defines dbt model contracts, primary/foreign keys, `unique`, `not_null`, and relationship tests. Several tables also create indexes in post-hooks. Sensitive fields—salary, date of birth, address, and coordinates—are isolated in `dim_salaries_data_confidentiel`. The notebook documents `dbt build` to support rebuilding after source, seed, or parameter changes.
+The data schema defines dbt model contracts, primary/foreign keys, `unique`, `not_null`, and relationship tests. Several tables also create indexes in post-hooks. Sensitive fields—salary, date of birth, address, and coordinates—are isolated in `dim_salaries_data_confidentiel`. `dbt build` to support rebuilding after source, seed, or parameter changes.
 
 <a id="en-rules"></a>
 ## 9. Documented business rules
@@ -513,27 +499,20 @@ Soda Core v3 checks include:
 - expected column types (including dates);
 - non-negative salaries.
 
- dbt complements these checks with schema contracts, uniqueness, non-null, key, and relationship tests across dimensions and facts. The notebook reports a successful example scan: **14/14 checks passed** at the date shown in the excerpt. This is a historical result from the notebook, not a validation of this run or a guarantee for other data. Exact thresholds for all sports activities should remain parameterised and documented in seeds.
+ dbt complements these checks with schema contracts, uniqueness, non-null, key, and relationship tests across dimensions and facts.
 
 <a id="en-security"></a>
 ## 11. Security and personal data
 
 Data may include identity, home address, geographic coordinates, date of birth, salary, commute information, and sports activities. In an HR context these require careful handling and strict purpose limitation.
 
-The notebook proposes separate PostgreSQL roles: `db_admin`, `db_lecteur`, `db_lecteur_restreint`, and login accounts linked to the Power BI profiles. The restricted profile must not have `SELECT` on `dim_salaries_data_confidentiel`; the full profile has access subject to configured permissions. dbt reapplies grants during builds; verify privileges after every model change.
+The PostgreSQL roles: `db_admin`, `db_lecteur`, `db_lecteur_restreint`, and login accounts linked to the Power BI profiles. The restricted profile must not have `SELECT` on `dim_salaries_data_confidentiel`; the full profile has access subject to configured permissions. dbt reapplies grants during builds; verify privileges after every model change.
 
-Before real use:
-
-- never commit `.env`, tokens, passwords, credential files, database dumps, or HR data; use an appropriate secrets manager/Kestra KV and enforce rotation and least privilege;
-- replace demonstration values and disable development authentication; the notebook exposes weak example credentials and describes Redpanda transport as `SASL_PLAINTEXT` without TLS: do not reuse these settings in production—enable TLS/SASL_SSL, ACLs, and network segmentation;
-- replace `latest` images, secure ports/interfaces, and avoid unauthenticated management/Prometheus ports; do not mount the Docker socket or run Kestra as root in production without risk review;
-- separate identifying/confidential data from analytics marts, restrict coordinates and salary, audit access, limit retention, and minimise information sent to an LLM or Slack;
-- validate legal basis, employee transparency, retention period, access/rectification/erasure rights, and whether a DPIA is needed with the DPO/qualified counsel. The notebook does not establish GDPR compliance; these recommendations are not legal advice.
 
 <a id="en-monitoring"></a>
 ## 12. Orchestration and monitoring
 
-Kestra coordinates flows for HR ingestion, commute distance, Strava generation, PostgreSQL transfer, Slack notifications, dbt, Soda, the global pipeline, and alerts. An alert flow listens for failures and sends a Slack alert via webhook. The notebook describes HR ingestion daily at 05:00 and dbt daily at 06:00; confirm the effective schedules in Kestra.
+Kestra coordinates flows for HR ingestion, commute distance, Strava generation, PostgreSQL transfer, Slack notifications, dbt, Soda, the global pipeline, and alerts. An alert flow listens for failures and sends a Slack alert via webhook. HR ingestion daily at 05:00 and dbt daily at 06:00; confirm the effective schedules in Kestra.
 
 Prometheus is configured to scrape Kestra's `/prometheus` endpoint, with a 15-second example interval. Grafana connects to Prometheus to visualise metrics. Redpanda Console can help diagnose topics/consumers; this README does not claim that a complete Redpanda dashboard is provisioned. Consider alerts for lag/no messages, task failures, Soda errors, disk capacity, PostgreSQL health, and Ollama/Slack availability.
 
